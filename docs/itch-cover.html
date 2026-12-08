@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>itch cover 630x500</title>
+<style>
+  @page { margin: 0 }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 630px; height: 500px; overflow: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background: #FFFDF8; position: relative; color: #3A2F3E;
+  }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(420px 260px at 12% 4%, #FFE7EF 0%, rgba(255,231,239,0) 64%),
+      radial-gradient(380px 240px at 92% 98%, #FFF0D6 0%, rgba(255,240,214,0) 62%),
+      linear-gradient(155deg, #FFFDF8 0%, #FFF6E7 100%);
+  }
+  .dots {
+    position: absolute; inset: 0; opacity: .45;
+    background-image: radial-gradient(#EBD9C4 1.4px, transparent 1.4px);
+    background-size: 26px 26px;
+    -webkit-mask-image: linear-gradient(165deg, rgba(0,0,0,.6), rgba(0,0,0,0) 72%);
+    mask-image: linear-gradient(165deg, rgba(0,0,0,.6), rgba(0,0,0,0) 72%);
+  }
+  .wrap {
+    position: relative; height: 100%; box-sizing: border-box;
+    padding: 36px 44px 32px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center;
+  }
+  .logo { width: 78px; height: 78px; display: block; filter: drop-shadow(0 8px 14px rgba(185,130,90,.28)); }
+  h1 {
+    margin: 13px 0 0; font-size: 32px; line-height: 1.12; font-weight: 800;
+    letter-spacing: 1.6px; text-align: center;
+  }
+  .cn { margin: 6px 0 0; font-size: 16px; font-weight: 600; color: #A08C7C; letter-spacing: 2px; }
+  .tag {
+    margin: 13px 0 0; font-size: 14px; line-height: 1.55; color: #7E6C7C;
+    text-align: center; font-weight: 500; max-width: 480px;
+  }
+  .tag b { color: #E4567A; font-weight: 700; }
+  .icons { display: flex; gap: 11px; margin-top: 26px; }
+  .ic {
+    width: 56px; height: 56px; border-radius: 17px; background: #fff;
+    border: 2px solid #F3E3D0; box-shadow: 0 8px 16px -6px rgba(185,130,90,.32);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ic img { width: 38px; height: 38px; display: block; }
+  .pills { display: flex; gap: 8px; margin-top: 16px; }
+  .pill {
+    font-size: 11.5px; line-height: 1; padding: 8px 13px; border-radius: 999px;
+    background: #fff; color: #6B5A66; font-weight: 700; border: 1.6px solid #F3E3D0;
+  }
+  .pill.hot { background: #FFE1EA; border-color: #FFC2D2; color: #C63A63; }
+</style>
+<div class="bg"></div><div class="dots"></div>
+<div class="wrap">
+  <img class="logo" src="../icons/logo.svg" alt="">
+  <h1>BRAIN TRAINING CAMP</h1>
+  <p class="cn">多巴胺脑力锻炼营</p>
+  <p class="tag">16 quick brain games in one page.<br><b>Same daily puzzle for everyone.</b></p>
+  <div class="icons">
+    <div class="ic"><img src="../icons/proj-cube.svg" alt=""></div>
+    <div class="ic"><img src="../icons/proj-stroop.svg" alt=""></div>
+    <div class="ic"><img src="../icons/proj-memo.svg" alt=""></div>
+    <div class="ic"><img src="../icons/proj-math.svg" alt=""></div>
+    <div class="ic"><img src="../icons/proj-pattern.svg" alt=""></div>
+    <div class="ic"><img src="../icons/proj-maze.svg" alt=""></div>
+  </div>
+  <div class="pills">
+    <span class="pill">Free</span>
+    <span class="pill">No signup</span>
+    <span class="pill">Works offline</span>
+    <span class="pill hot">Daily challenge</span>
+  </div>
+</div>

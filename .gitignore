@@ -5,6 +5,9 @@ icon-options/
 # 图标生成器目录下只提交 .py，预览页与测试 SVG 不入库
 icon-styles/*.html
 icon-styles/t*.svg
+icon-styles/challenge-options/
+icon-styles/fist-options/
+icon-styles/pk-options/
 
 # tests
 node_modules/
@@ -22,3 +25,12 @@ dist_itch/
 
 # 软著申请材料：与游戏无关，整目录不入库、不上测试站（本地保留即可）
 softcopyright/
+
+# 项目记忆/自动化本地数据：不入库、不上测试站
+.workbuddy/
+
+# 立方体算法调试页（开发中间物）
+cube-demo.html
+
+# itch 素材中间产物（抓图原图），只保留合成后的成品
+docs/itch/raw/

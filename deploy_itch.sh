@@ -25,7 +25,8 @@ mkdir -p "$OUT_DIR/icons"
 
 echo "→ 拷贝网页与资源"
 cp "$SRC/index.html" "$OUT_DIR/index.html"
-cp "$SRC/supabase.js" "$OUT_DIR/supabase.js" 2>/dev/null || true
+# supabase.js（222KB）不拷：itch 包 ITCH=true，BT_RT.init() 第一行就 return，
+# 统计与版本清单两段也都提前 return，SDK 永远不会被用到。留着纯属白等首屏。
 
 # 图标只带 index.html 里真正引用到的（27 个 SVG + 8 个 PNG 里有 66 个是给
 # PWA / 各尺寸 favicon / 历史方案留的，itch 包里全是死重）
@@ -55,8 +56,15 @@ if not m:
 s = s[:m.start()] + "var ITCH=true; /* itch build: 单机模式，在线功能全部关闭 */" + s[m.end():]
 # itch 是 iframe 托管，PWA manifest 无意义且会 404 它的图标，直接摘掉
 s = re.sub(r"\s*<link[^>]*rel=\"manifest\"[^>]*>", "", s)
+# Supabase SDK 摘掉（见上方不拷贝的说明）。configured() 已判 window.supabase 存在，
+# init() 又在 ITCH 时提前 return，摘掉不会抛错。
+s2 = re.sub(r"<script src=\"supabase\.js\"></script>",
+            "<!-- supabase.js removed in itch build -->", s)
+if s2 == s:
+    print("✗ 没找到 supabase.js 的 script 标签，index.html 结构变了？"); sys.exit(1)
+s = s2
 open(p, 'w', encoding='utf-8').write(s)
-print("   ITCH=true 已写入，manifest 链接已移除")
+print("   ITCH=true 已写入，manifest 与 supabase.js 已移除")
 PY
 
 echo "→ 校验产物"

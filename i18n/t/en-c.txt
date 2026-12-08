@@ -14,3 +14,19 @@
 400	Clear all
 401	All saves cleared
 402	No saves to clear
+528	Update ready
+529	Install now
+530	Ignore
+531	Get app v
+532	Download
+533	Accept a friend's challenge
+534	Paste a code
+535	Digits flash, then pick them in reverse
+536	Memorize the cards, then pick them face down
+537	Pick the stack as seen from the given side
+538	Read the scales, find the heaviest shape
+539	Each miss adds 1s; share the code, compare times
+540	Same set, same flash pace; correct first, then time
+541	Same board, same goal; first to reach it wins on time
+542	Misses are just recorded; share the code, compare times
+543	Same puzzle, same seed: share the code, compare time and moves
