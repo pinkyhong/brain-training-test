@@ -21,7 +21,7 @@ const SHOTS = [
   {
     key: 'hub', kicker: '16 GAMES · ONE PAGE',
     title: 'Pick a game. Start in two taps.',
-    desc: 'Memory, math, logic and spatial puzzles — sixteen short exercises that open instantly in a browser tab. No install, no account.',
+    desc: 'Memory, math, logic and spatial puzzles — sixteen exercises that open instantly in a browser tab. Quick rounds, or a full Iron Run when you have time.',
     chips: ['16 games', 'No signup'],
   },
   {
@@ -47,6 +47,12 @@ const SHOTS = [
     title: 'Ten achievements to chase, quietly.',
     desc: 'No coins, no energy bars. Just milestones that track how far you have actually come.',
     chips: ['10 achievements', 'Daily streak'],
+  },
+  {
+    key: 'iron', kicker: 'IRON RUN · EIGHT GAMES',
+    title: 'Half an hour, eight games, one clock.',
+    desc: 'Pick eight games back to back and race the total time. Split times show you exactly which game cost you the run. Three and five-game versions too.',
+    chips: ['8 games in a row', '30+ min challenge'],
   },
 ];
 
@@ -177,6 +183,16 @@ function composeHtml(b64, s) {
   });
   await new Promise(r => setTimeout(r, 420));
   await snap('ach');
+
+  // 铁人八项选项目页：先关成就浮层，再 openTri('octa')。
+  // itch 版隐藏的只是在线按钮，本地入口照常可用。
+  await page.evaluate(async () => {
+    if (window.ACH) ACH.close();
+    await new Promise(r => setTimeout(r, 260));
+    openTri('octa');
+  });
+  await new Promise(r => setTimeout(r, 420));
+  await snap('iron');
 
   await page.close();
 
