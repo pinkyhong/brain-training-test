@@ -30,3 +30,11 @@
 541	Same board, same goal; first to reach it wins on time
 542	Misses are just recorded; share the code, compare times
 543	Same puzzle, same seed: share the code, compare time and moves
+544	Friend: 
+545	Friend sent only a code
+546	A friend challenges you
+547	Start challenge
+548	Not now
+549	Paste a friend's challenge
+550	Paste the whole message from your friend — we detect the code and start
+551	e.g. #CUBE-H-2N9C-42
