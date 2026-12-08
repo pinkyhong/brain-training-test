@@ -58,7 +58,8 @@ s = s[:m.start()] + "var ITCH=true; /* itch build: 单机模式，在线功能�
 s = re.sub(r"\s*<link[^>]*rel=\"manifest\"[^>]*>", "", s)
 # Supabase SDK 摘掉（见上方不拷贝的说明）。configured() 已判 window.supabase 存在，
 # init() 又在 ITCH 时提前 return，摘掉不会抛错。
-s2 = re.sub(r"<script src=\"supabase\.js\"></script>",
+# 标签属性会变（比如加了 defer），别按字面串匹配
+s2 = re.sub(r"<script[^>]*src=\"supabase\.js\"[^>]*></script>",
             "<!-- supabase.js removed in itch build -->", s)
 if s2 == s:
     print("✗ 没找到 supabase.js 的 script 标签，index.html 结构变了？"); sys.exit(1)
