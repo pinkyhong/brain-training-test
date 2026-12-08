@@ -38,3 +38,36 @@
 549	Paste a friend's challenge
 550	Paste the whole message from your friend — we detect the code and start
 551	e.g. #CUBE-H-2N9C-42
+552	Memorize every card's position
+553	How does it look from the front?
+554	How does it look from the side?
+555	How does it look from the top?
+556	First record
+557	New best!
+558	Personal best
+559	{v} steps
+560	{v} pts
+561	Correct {a}/{b}
+562	 ({p}%)
+563	Settings
+564	Language / Sound
+565	This browser blocks local storage, so this round cannot be saved
+566	This round took over an hour, so it does not count for today
+567	That save was invalid and has been cleared
+568	3–5 cubes
+569	5–9 cubes
+570	18–23 cubes
+571	Faster than last time: 
+572	Slower than last time: 
+573	Above average: 
+574	Below average: 
+575	More than last time: 
+576	Fewer than last time: 
+577	Faster than average: 
+578	Slower than average: 
+579	My records
+580	No records yet — play a round
+581	My records →
+582	Paused
+583	Timer stopped. Take your time
+584	Resume

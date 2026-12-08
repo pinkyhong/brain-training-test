@@ -5,6 +5,10 @@ const fs = require('fs');
 const path = require('path');
 const puppeteer = require(path.join(__dirname, '..', 'tests', 'node_modules', 'puppeteer-core'));
 const { CHROME, BASE } = require('../tests/env');
+/* 默认抓「完整版」；要拍和 itch 包完全一致的界面（在线入口隐藏、卡片不带 Online 角标）
+   用 SHOT_BASE=http://127.0.0.1:8110/index.html 指向 dist_itch。**上架素材必须用后者**，
+   否则截图里的 Online PK 是 itch 版根本没有的功能。 */
+const SHOT_BASE = process.env.SHOT_BASE || BASE;
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'docs', 'itch');
@@ -18,7 +22,7 @@ const SHOTS = [
     key: 'hub', kicker: '16 GAMES · ONE PAGE',
     title: 'Pick a game. Start in two taps.',
     desc: 'Memory, math, logic and spatial puzzles — sixteen short exercises that open instantly in a browser tab. No install, no account.',
-    chips: ['16 games', 'Works offline'],
+    chips: ['16 games', 'No signup'],
   },
   {
     key: 'cube', kicker: 'SPATIAL REASONING',
@@ -28,9 +32,9 @@ const SHOTS = [
   },
   {
     key: 'combo', kicker: 'COMBO STREAK',
-    title: 'Chain right answers for a ×N multiplier.',
-    desc: 'Each correct answer raises the multiplier. One miss resets it to zero — that tension is the whole game.',
-    chips: ['Speed math', 'Streak scoring'],
+    title: 'Keep the combo alive while the clock runs.',
+    desc: 'Every correct answer extends the streak, one miss resets it to zero, and the clock never stops — that tension is the whole game.',
+    chips: ['Speed math', '20 questions'],
   },
   {
     key: 'win', kicker: 'RESULT CARD',
@@ -101,9 +105,9 @@ function composeHtml(b64, s) {
   // ---------- 2. 抓真实界面（英文） ----------
   const page = await browser.newPage();
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.goto(SHOT_BASE, { waitUntil: 'networkidle2' });
   await page.evaluate(() => localStorage.setItem('bt_lang', 'en'));
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await page.goto(SHOT_BASE, { waitUntil: 'networkidle2' });
   await new Promise(r => setTimeout(r, 1100));
 
   const snap = async name => {
@@ -138,7 +142,9 @@ function composeHtml(b64, s) {
     }
     if (window.NG && NG.math && NG.math.current) ngAnswerOpt(NG.math.current.correct);
   });
-  await new Promise(r => setTimeout(r, 60));
+  /* 60ms 时 HUD 还没刷新，会出现「×7 弹窗 + Correct 6」自相矛盾；
+     连击弹窗 560ms 才淡出，300ms 抓既能保住弹窗又能让 HUD 追平。 */
+  await new Promise(r => setTimeout(r, 300));
   await snap('combo');
 
   // 结算页（英文文案 + 撒花进行中）
@@ -154,7 +160,10 @@ function composeHtml(b64, s) {
                 ' correct · best combo ×' + Math.max(st.maxCombo, st.combo);
     BT_CODE.set('math', 'E', NG.seed, t);
     showWin('🎉', 'Complete!', sub,
-      [{ t: 'Play again', p: true, fn: function () {} }, { t: 'Back', fn: function () {} }], {});
+      [{ t: 'Play again', p: true, fn: function () {} }, { t: 'Back', fn: function () {} }],
+      /* 卡片要真的出现「Personal best」那一行，否则右侧卖点胶囊在骗人 */
+      { pb: { game: 'math', metric: 'correct', p: st.correct, n: st.total, first: false,
+              isNew: true, best: { p: st.correct, n: st.total, t: t } } });
     await wait(20);
   });
   await new Promise(r => setTimeout(r, 300));

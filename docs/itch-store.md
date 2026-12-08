@@ -1,8 +1,9 @@
 # itch.io 商店页文案（可直接粘贴）
 
-> 状态：文案完成，等素材（封面 / 截图）补齐后即可上架。
+> 状态：文案已按 2026-12-08 上架前评审（5 位评审 + 40 余个自动化脚本）对齐实现，可以粘贴。
 > 打包：`./deploy_itch.sh` → `~/Downloads/brain-training-itch.zip`（根目录即 index.html，`ITCH=true` 单机模式）
 > 重要：itch 包是**离线单机版**，在线 PK / 排行榜全部关闭。文案里不得承诺实时对战，否则会吃差评。
+> **改文案前先读第 6 节「已删除的虚假承诺」**——那几条是上架前专门清掉的，别再写回去。
 
 ---
 
@@ -10,18 +11,31 @@
 
 | 字段 | 填写值 |
 | --- | --- |
-| Title | 多巴胺脑力锻炼营 · Brain Training Camp |
+| Title | **Dopamine Brain Gym** |
 | 项目类型 | Game → HTML |
 | Genre | Puzzle |
 | 定价 | Free（可开 "Name your own price" 收打赏，建议先 Free 攒量） |
 | 平台 | HTML5（勾选 Mobile friendly） |
-| 语言 | English / 简体中文 / 繁體中文 / 日本語（游戏内可切） |
+| 语言 | English / 简体中文 / 繁體中文 / 日本語（游戏内右上 ⚙ 可切） |
+| Average session | `A few minutes`（单款 30 秒 – 5 分钟；每日训练 3 项约 5 分钟） |
+| Languages | `English, Chinese (Simplified), Chinese (Traditional), Japanese` |
+| Inputs | `Keyboard, Mouse, Touchscreen`（键盘：方向键/数字键已覆盖迷宫、滑块、数独与判分题） |
+| AI Disclosure | `No generative AI was used` — 美术是 Twemoji/OpenMoji + 内联 SVG 程序绘制，无 AI 生成素材 |
+| Content | `No generative AI was used` |
+| Code license | `MIT`（仓库含 LICENSE） |
+
+> Title 必须与游戏内 `<h1>` 一致。以前商店写 `Brain Training Camp`、游戏里是 `Dopamine Brain Gym`，玩家会以为自己点错了。
+>
+> 「No generative AI」在当前 itch 环境是明确加分项，不填是浪费——已逐项核对素材来源，属实。
 
 ### Tagline（卡片副标题，一行）
 
 ```
-16 brain games in one page. Same daily puzzle for everyone. No install, no signup.
+16 brain tests in one page. No signup, no reloads. Send a code, race the same puzzle.
 ```
+
+> 这句先把自己放进 Human Benchmark 的坐标系（玩家立刻懂「测试」），再亮出同类做不到的：免登录发码对战、同题同盘、离线可玩。
+> 不要写成「scientific brain training」——那是 Peak/Lumosity 的战场，打不赢也没必要。
 
 ### 短描述（搜索结果与卡片摘要，≤200 字符）
 
@@ -40,35 +54,35 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, short, si
 ## 2. 英文描述（粘贴到 itch Description，支持 HTML）
 
 ```html
-<p><strong>16 small games that fit in one page.</strong> No install, no account, no loading screen between rounds — tap a game, play in 30 seconds, close the tab.</p>
+<p><strong>16 small games that fit in one page.</strong> Think of Human Benchmark, except there are 16 tests instead of one, they never reload the page, and there is a puzzle waiting for you every day. No install, no account, no loading screen between rounds — tap a game, play in 30 seconds, close the tab.</p>
 
 <p>Some test memory. Some test mental arithmetic. Some test whether you can hold a 3D shape in your head. All of them are short enough to play while waiting for a bus, and hard enough that you will want one more try.</p>
 
+<h2>Play against a friend without a server</h2>
+<p>Finish a round and you get a short code. Send it over, they load the <strong>exact same board</strong> and try to beat your time and score — no account, no lobby, no both-online-at-once requirement. It works on a plane. As far as we can tell nobody else in this category does this without a backend.</p>
+
 <h2>What's inside</h2>
 <ul>
-  <li><strong>Memory</strong> — Memory Match, Card Flip Memory, Flash Recall, Reverse Recall</li>
-  <li><strong>Numbers</strong> — Quick Math, Merge Numbers, Sudoku (4x4 / 6x6 / 9x9)</li>
-  <li><strong>Logic</strong> — Pattern Logic, Color Clash (Stroop), Balance Scale</li>
-  <li><strong>Spatial</strong> — Cube Count, Perspective, Slide Puzzle, Maze Escape, Shape Link</li>
+  <li><strong>Memory</strong> — Memory Match, Flip Memory, Flash Recall, Reverse Recall</li>
+  <li><strong>Numbers</strong> — Mental Math, 2048 Merge, Sudoku (4x4 / 6x6 / 9x9)</li>
+  <li><strong>Logic</strong> — Pattern Hunt, Stroop Test, Weight Scale</li>
+  <li><strong>Spatial</strong> — Cube Count, Viewpoint, Sliding Puzzle, Maze Escape, Tile Link</li>
   <li><strong>Attention</strong> — Schulte Grid</li>
 </ul>
 
 <h2>The daily puzzle</h2>
-<p>Every day there is exactly one puzzle, and it is the same puzzle for everybody. The date picks both the game and the layout, so two people on opposite sides of the world get an identical board. Play it, keep your streak alive, come back tomorrow.</p>
-
-<h2>Challenge codes</h2>
-<p>Finish a round and you get a short code. Send it to a friend, they load the exact same board and try to beat your time and score. No servers, no lobbies, no waiting for anyone to come online — it works on a plane.</p>
+<p>Every day there is exactly one puzzle, and it is the same puzzle for everybody. The date picks both the game and the layout, and the date is computed in UTC — so two people on opposite sides of the world really do get an identical board, even during the nine hours a day when their local dates disagree. Play it, keep your streak alive, come back tomorrow.</p>
 
 <h2>Iron Run</h2>
-<p>All 16 games back to back, one clock, no breaks. Your split times are tracked per game, so you can see exactly where you fell apart.</p>
+<p>Three, five or eight games back to back, one clock, no breaks. Your split times are tracked per game, so you can see exactly where you fell apart.</p>
 
 <h2>Details</h2>
 <ul>
-  <li>Runs entirely in the browser, works offline after the first load</li>
+  <li>A single HTML file — nothing to install, nothing to sign up for</li>
   <li>Personal bests tracked per game and per difficulty</li>
-  <li>Achievements, streaks, and a combo counter for consecutive correct answers</li>
-  <li>Keyboard playable on desktop (1-9 to answer, Esc to go back, Space to continue)</li>
-  <li>Four languages: English, Simplified Chinese, Traditional Chinese, Japanese</li>
+  <li>Achievements, daily streaks, and a combo counter for consecutive correct answers</li>
+  <li>Keyboard playable on desktop: 1-9 to answer, arrow keys to move (maze, sliding puzzle, sudoku cursor), Esc to go back, Space to continue</li>
+  <li>Four languages: English, Simplified Chinese, Traditional Chinese, Japanese — switch any time from the ⚙ button</li>
   <li>No ads, no accounts, no analytics that identify you</li>
 </ul>
 
@@ -82,10 +96,11 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, short, si
 ## 3. 中文对照（自查用，不必上传）
 
 - **一句话**：16 款脑力小游戏装在一个网页里，免安装免注册，手机打开就能玩。
-- **每日一题**：每天全球同一题，日期同时决定「玩哪款」和「哪套题」，两人在不同国家打开是同一张盘。
+- **对标**：同类里最常被拿来比的是 Human Benchmark（33 项测试但 33 个页面、需注册才能发挑战）。本作是 16 项同页零加载 + 免注册发挑战码。
+- **每日一题**：每天全球同一题，日期（UTC）同时决定「玩哪款」和「哪套题」，两人在不同国家打开是同一张盘。
 - **挑战码**：打完生成短码，发给朋友，对方载入同一张盘比时间比分数。纯本地编码，飞机上也能玩。
-- **铁人赛**：16 关连打一条时间轴，分项计时，能看出自己哪一关崩的。
-- **不承诺**：实时对战、全球排行榜（itch 版没有）。
+- **铁人赛**：可选三 / 五 / 八项连打一条时间轴，分项计时，能看出自己哪一关崩的。
+- **不承诺**：实时对战、全球排行榜、离线离线包（itch 版没有 sw.js，刷新需要网络）。
 
 ---
 
@@ -97,12 +112,15 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, short, si
 | --- | --- | --- | --- | --- |
 | 封面 Cover | `docs/itch/cover-630x500.png` | 630×500 | 羊头 logo + 英文标题 + 六个游戏图标 + 四个卖点胶囊 | ✅ |
 | 封面（高清备用） | `docs/itch/cover-1260x1000.png` | 1260×1000 | 同上 2 倍图，itch 接受大图，缩放更锐 | ✅ |
-| 截图 1 | `docs/itch/shot-1-hub.png` | 1280×720 | 首页：今日一题 + 16 款游戏入口 | ✅ |
+| 截图 1 | `docs/itch/shot-1-hub.png` | 1280×720 | 首页：今日一题 + 16 款游戏入口 | 需重拍 |
 | 截图 2 | `docs/itch/shot-2-cube.png` | 1280×720 | 数立方体对局（3D 堆叠，视觉最强） | ✅ |
 | 截图 3 | `docs/itch/shot-3-combo.png` | 1280×720 | 速算连击 ×7 + 绿色判定 | ✅ |
 | 截图 4 | `docs/itch/shot-4-win.png` | 1280×720 | 结算页：撒花 + 题号 + 分享按钮 | ✅ |
 | 截图 5 | `docs/itch/shot-5-ach.png` | 1280×720 | 成就页（10 项，英文名与描述） | ✅ |
 | GIF（可选） | — | ≤3MB | 连击弹出 + 判定浮层 3 秒 | 待录 |
+
+**截图 1 需要重拍**：v1.2.19 之后首页把语言/音效收进了右上 ⚙，成就与好友挑战并成一行，
+第一张游戏卡从 y=524 提到 y≈367。旧图上的首页与现在不一致，重跑一次 `build_itch_assets.js` 即可。
 
 **为什么截图不是「手机原图直接放大」**：390×844 的竖屏图硬拉成 1280×720 会横向变形。
 现在的做法是**左侧放手机模型（300×648 带圆角与投影），右侧放文案**，手机里是真截的 2 倍图（780×1688），
@@ -123,7 +141,7 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, short, si
 2. 本地 `python3 -m http.server` 起 `dist_itch/` 自测一遍（`--keep` 保留产物）
 3. itch 新建项目 → 填 Title / Tagline / 短描述 / 标签 / Genre
 4. Uploads → 传 ZIP → 勾 **This file will be played in the browser** + **Mobile friendly** → 视口设 800×600 或 "Fullscreen"
-5. Embed 选项：勾 **Click to launch in fullscreen**（对局页不能有 itch 边框挤高度）
+5. Embed 选项：勾 **Click to launch in fullscreen**（对局页不能有 itch 边框挤高度；800×600 / 960×600 下宽屏矮窗断点虽然已经补上，全屏仍然最稳）
 6. 传封面与 5 张截图，截图顺序按上表
 7. Pricing → Free（或 Name your own price，最低 0）
 8. 保存草稿 → 手机上打开 itch 页面真机点一遍 → Publish
@@ -131,8 +149,22 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, short, si
 
 ---
 
-## 6. 已知风险
+## 6. 已删除的虚假承诺（别写回去）
 
-- **iframe 里的 localStorage**：itch 是 iframe 托管，部分浏览器隐私模式会拦。游戏已做降级，但存档可能不落盘，文案里不要承诺「进度永久保存」。
+上架前评审逐条核对过「文案 vs 实现」，以下四条原来写在商店页或游戏内教学里，但实现并不支持，已经清掉：
+
+| 原承诺 | 真实情况 | 处理 |
+| --- | --- | --- |
+| `Chain right answers for a xN multiplier` / `Streak scoring` / 教学「连击越高，单题得分越高」 | `st.score` 只写不读，不进结算、不进 PB、不进挑战码，界面上也从不显示分数 | **全部删除**。现在只说「最高连击会计入结算」，这句是真的 |
+| `Iron Run: All 16 games back to back` | `IRON.need` 最大是 8（铁人三 / 五 / 八项） | 改成 `Three, five or eight games back to back` |
+| `works offline after the first load` | `dist_itch/` 里没有 `sw.js`，`index.html` 也没有注册 service worker，断网刷新直接失败 | 改成 `A single HTML file — nothing to install`，不再提离线 |
+| 商店 Title `Brain Training Camp` + 9 个游戏旧名 | 游戏内 `<h1>` 是 `Dopamine Brain Gym`，9 款游戏的英文名与商店页不同 | 全部按游戏内英文名对齐（见第 2 节 What's inside） |
+
+---
+
+## 7. 已知风险
+
+- **iframe 里的 localStorage**：itch 是 iframe 托管，部分浏览器隐私模式会拦。游戏已做降级（`STORE_OK===false` 时不弹「已保存」、继续卡全部隐藏），但存档可能不落盘，文案里不要承诺「进度永久保存」。
 - **全屏**：iframe 内 `requestFullscreen` 可能被拒，已做特性检测与隐藏，不影响主流程。
 - **在线入口**：`ITCH=true` 写死，不靠 URL 参数，避免玩家手动拼 `?itch=0` 把假在线露出来。
+- **首屏 518KB 单文件**：itch iframe 里首次加载在 4G 上约 2.3 秒（`supabase.js` 已改成 `defer`，此前是 4.3~6.8 秒）。itch 传包建议开 gzip 上传（ZIP 已 168K）。
