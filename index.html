@@ -6308,6 +6308,9 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
           LANG = code;
         }
         try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+        /* btLang() 读的是 window.BT_LANG：这里漏同步，会导致「每日一题/成就」这类
+           JS 渲染区块切了语言还是中文（DOM 上又带 data-noi18n，词表也不管） */
+        window.BT_LANG = LANG;
         document.documentElement.lang = (LANG === 'zh-Hans') ? 'zh-CN' : LANG;
         applyTitle(); apply(document.body); markChips(); try{ audSync(); }catch(e){} try{ if(window.__fsSync) __fsSync(); }catch(e){} try{ ABOUT.sync(); }catch(e){} try{ DAILY.render(); }catch(e){} try{ ACH.render(); }catch(e){}
       });
