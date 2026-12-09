@@ -1,0 +1,8 @@
+604	{n} pairs
+605	View records
+606	tied
+607	Clear data on this device?
+608	"Progress only" keeps your bests and achievements. "Scores + achievements" starts from scratch. This cannot be undone.
+609	Progress only
+610	Scores + achievements
+611	Scores and achievements cleared
