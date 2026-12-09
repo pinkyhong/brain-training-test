@@ -767,8 +767,10 @@
     .ng-memo{width:40vw;--btfw10-width:min(40vw,30vh,220px);width:min(40vw,30vh,220px);gap:5px;}
     .ng-memo .mc{padding:4%;}
     .ng-memo .mcq{font-size:4vh;--btfw11-font-size:clamp(14px,4vh,20px);font-size:clamp(14px,4vh,20px);}
-    .ng-balance{width:72vw;--btfw14-width:min(72vw,60vh,470px);width:min(72vw,60vh,470px);flex-direction:row;align-items:center;justify-content:center;}
-    .ng-balance svg{height:15vh;--btfw15-height:clamp(50px,15vh,72px);height:clamp(50px,15vh,72px);width:31%;}
+    /* 横屏原来用 60vh 限宽（844×390 只有 234px），三台天平挤在一小条里。
+       横向本来就有余量，改成按 vw 给宽度，svg 靠等比缩放居中 → 视觉间距自然拉开。 */
+    .ng-balance{width:100%;--btfw14-width:640px;max-width:640px;flex-direction:row;align-items:center;justify-content:space-between;}
+    .ng-balance svg{height:17vh;--btfw15-height:clamp(54px,17vh,80px);height:clamp(54px,17vh,80px);width:30%;}
     .ng-opt-ic svg{width:13vw;--btfw16-width:min(13vw,15vh,70px);width:min(13vw,15vh,70px);}
     .ng-options{grid-template-columns:repeat(4,1fr);gap:8px;}
     .ng-maze-wrap{width:auto;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:14px;margin:0 auto;}
@@ -6244,21 +6246,41 @@ function ngBalanceVerify(rels,W){
   if(argmax<0) return null;
   return cons;
 }
+/* 云朵天平（01 号定稿）：淡青立柱 + 粉紫横梁 + 棉花云吊盘 + 顶上小星星。
+   全用纯色与叠加描边，不用 <linearGradient id> —— 一局会渲染 3 台、一局接一局重复插入，
+   重复 id 在卓易通 WebView 上会让整块不渲染（项目里的老坑）。 */
 function ngBalanceSVG(rel,items){
   var tilt=rel.tilt, ang=tilt===0?0:(tilt>0?-7:7);
   var cx=100, cy=26, half=78, rad=ang*Math.PI/180;
   var lx=cx-half*Math.cos(rad), ly=cy-half*Math.sin(rad), rx=cx+half*Math.cos(rad), ry=cy+half*Math.sin(rad);
   function pan(px,py,set){
-    var s='<g transform="translate('+(px-40)+','+py+')"><path d="M0,0 L80,0" stroke="#9B5DE5" stroke-width="2"/><path d="M4,2 L76,2 L66,22 Q40,30 14,22 Z" fill="#EFE7FF" stroke="#9B5DE5" stroke-width="1.6"/>';
-    var x0=40-set.length*13;
-    for(var i=0;i<set.length;i++){ var it=items[set[i]]; s+='<svg x="'+(x0+i*26)+'" y="3" width="22" height="18" viewBox="0 0 100 100">'+ngSymInner(it[0],it[1])+'</svg>'; }
+    var s='<g transform="translate('+(px-38)+','+(py-2)+')">';
+    s+='<line x1="38" y1="0" x2="38" y2="7" stroke="#9AD6E8" stroke-width="1.8"/>';
+    s+='<path d="M9,24 a10.5,10.5 0 0 1 9.5,-11 a13,13 0 0 1 23,-4 a12,12 0 0 1 21,4 a10.5,10.5 0 0 1 9.5,11 a8.5,8.5 0 0 1 -8.5,8.5 h-46 a8.5,8.5 0 0 1 -8.5,-8.5 z" fill="#EAF7FE" stroke="#7AC4DB" stroke-width="2.4"/>';
+    s+='<path d="M16,22 q10,-7 22,-6" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".95"/>';
+    /* 物件按数量缩排：3 个时用 15px，否则会挤出云朵两侧（云内可用宽约 46） */
+    var n=set.length, w=(n>=3?15:(n===2?19:21)), gap=(n>=3?1:2);
+    var total=n*w+(n-1)*gap, x0=40-total/2, h=Math.round(w*.86), iy=Math.round(11+(21-w)*.25);
+    for(var i=0;i<n;i++){
+      var it=items[set[i]];
+      s+='<svg x="'+(x0+i*(w+gap))+'" y="'+iy+'" width="'+w+'" height="'+h+'" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">'+ngSymInner(it[0],it[1])+'</svg>';
+    }
     return s+'</g>';
   }
   var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 112" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img">';
-  s+='<polygon points="100,100 88,100 100,34 112,100" fill="#D9C6FA" stroke="#4E3390" stroke-width="1.6"/>';
-  s+='<line x1="'+lx+'" y1="'+ly+'" x2="'+rx+'" y2="'+ry+'" stroke="#4E3390" stroke-width="4" stroke-linecap="round"/>';
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="#9B5DE5" stroke="#4E3390" stroke-width="1.4"/>';
+  /* 立柱与底座：圆角，跟 UI 的圆角语言一致 */
+  s+='<rect x="93" y="34" width="14" height="66" rx="7" fill="#A8DEEE"/>';
+  s+='<rect x="82" y="96" width="36" height="12" rx="6" fill="#BDEAF7"/>';
+  /* 吊盘先画，横梁压在上面：吊绳顶端被梁身盖住，不会在梁顶戳出一小截浅色 */
   s+=pan(lx,ly,rel.l)+pan(rx,ry,rel.r);
+  /* 横梁：深紫打底 + 浅紫高光芯（两端内缩 8%，避免高光圆头探出梁头） */
+  var hx1=lx+(rx-lx)*.08, hy1=ly+(ry-ly)*.08, hx2=lx+(rx-lx)*.92, hy2=ly+(ry-ly)*.92;
+  s+='<line x1="'+lx+'" y1="'+ly+'" x2="'+rx+'" y2="'+ry+'" stroke="#8A46DE" stroke-width="6" stroke-linecap="round"/>';
+  s+='<line x1="'+hx1+'" y1="'+hy1+'" x2="'+hx2+'" y2="'+hy2+'" stroke="#C9A3F3" stroke-width="2.2" stroke-linecap="round"/>';
+  /* 轴 */
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="6.5" fill="#fff" stroke="#8A46DE" stroke-width="2.4"/>';
+  /* 顶饰小星星 */
+  s+='<path d="M100,1 l1.6,3.4 3.6,.5 -2.6,2.5 .6,3.6 -3.2,-1.7 -3.2,1.7 .6,-3.6 -2.6,-2.5 3.6,-.5 z" fill="#FFD86B" stroke="#F2B93B" stroke-width=".7" stroke-linejoin="round"/>';
   return s+'</svg>';
 }
 function ngSymInner(c,sh){ return ngSymSticker(c,sh); }
@@ -7038,7 +7060,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.32';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.33';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7554,7 +7576,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.32'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.33'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
