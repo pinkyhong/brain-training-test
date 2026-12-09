@@ -3,6 +3,13 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 翻牌记忆列宽在 Safari 撑破容器（v1.2.34）
+
+- 现象：iPhone Safari 上翻牌记忆整张卡片向右溢出，最右一列被屏幕裁掉，"记住每张卡片的位置"也不在视觉中心。Chrome / 安卓不出现。
+- 根因：`.ng-memo` 用 `grid-template-columns:repeat(N,1fr)`，`1fr` 实为 `minmax(auto,1fr)`，自动最小值等于内容 min-content。Safari 会从 `<svg viewBox="0 0 100 100">` 推出 100×100 固有尺寸，再加上 `.mc` 的 `padding:8%`（按 100 解析 = 8+8）→ 每格最小 116px。3 列就是 364px，撑破 318px 的网格容器，往右溢出 48px；Chrome 对百分比宽度的 SVG 取到的 min-content 是 0，所以只在 Safari 暴露。
+- 修法：`repeat(N,minmax(0,1fr))`（inline style 与 CSS 两处一起改）+ `.mc` 加 `min-width:0;min-height:0`，`.mc>svg` 显式 `width/height:100%;display:block`。与 `.board` / `.sd-board` 早就用的写法对齐。
+- 验证：Safari 27.2 实测网格左右内边距 90/90 对称、`scrollWidth == innerWidth`；Chrome 在 360/375/430/500/844×390 五档 × 三难度共 15 组全部 0 溢出、左右内边距相等、宽高比 1.000。
+
 ## 未发布 · 重量天平换云朵造型（v1.2.33）
 
 - `ngBalanceSVG` 整条重画：淡青圆角立柱与底座、深紫横梁 + 浅紫高光芯、白珠轴心、顶上小星星、棉花云吊盘（带白色高光）。判断结构不变，仍是「哪边沉哪边重」。

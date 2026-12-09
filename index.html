@@ -391,8 +391,14 @@
   .ng-prompt svg{display:inline-block;vertical-align:middle;margin-right:6px;}
   .ng-cube{width:88%;--btfw48-width:min(88%,330px);width:min(88%,330px);}
   .ng-cube svg{width:100%;height:auto;display:block;}
-  .ng-memo{display:grid;gap:8px;width:88%;--btfw0-width:min(88%,340px);width:min(88%,340px);}
-  .ng-memo .mc{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 -3px 0 rgba(155,93,229,.12),0 4px 10px rgba(90,70,140,.10);padding:8%;}
+  /* 列宽必须 minmax(0,1fr)，不能写 1fr：1fr 的自动最小值 = 内容 min-content，
+     Safari 会从 <svg viewBox="0 0 100 100"> 推出 100×100 固有尺寸，再加 .mc 的
+     padding:8%（按 100 解析 = 8+8）→ 每格最小 116px，三轨 364px 撑破 318px 的容器，
+     整张卡片向右溢出、最右一列被裁（2026-12-09 反馈，Safari 实测 117px/格）。
+     注意：inline style 里也要写 minmax(0,1fr)，两处必须一致。 */
+  .ng-memo{display:grid;gap:8px;width:88%;--btfw0-width:min(88%,340px);width:min(88%,340px);min-width:0;}
+  .ng-memo .mc{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 -3px 0 rgba(155,93,229,.12),0 4px 10px rgba(90,70,140,.10);padding:8%;min-width:0;min-height:0;}
+  .ng-memo .mc>svg{display:block;width:100%;height:100%;}
   .ng-memo .mc.back{background:linear-gradient(155deg,#E9E1FF,#D9C6FA);}
   .ng-memo .mcq{font-size:6vw;--btfw1-font-size:clamp(20px,6vw,30px);font-size:clamp(20px,6vw,30px);font-weight:900;color:#5B3FA6;}
   .ng-memo .mc.gold{outline:3px solid #FFC93C;outline-offset:2px;}
@@ -6386,7 +6392,7 @@ function ngRender(){
     }
     var opts='';
     if(!showUp) opts='<div class="ng-options">'+mc.options.map(function(v,i){ return '<button class="ng-opt ng-opt-ic" data-ngopt="'+i+'">'+v+'</button>'; }).join('')+'</div>';
-    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">'+(showUp?'记住每张卡片的位置':'金框这张卡刚才是什么图案？')+'</div><div class="ng-memo" style="grid-template-columns:repeat('+mc.cols+',1fr)">'+cells+'</div>'+opts+'</div>';
+    stage.innerHTML='<div class="ng-card"><div class="ng-prompt">'+(showUp?'记住每张卡片的位置':'金框这张卡刚才是什么图案？')+'</div><div class="ng-memo" style="grid-template-columns:repeat('+mc.cols+',minmax(0,1fr))">'+cells+'</div>'+opts+'</div>';
   } else if(NG.key==='view'){
     var vw=NG.view, vc=vw.current; if(!vc) return;
     stage.style.touchAction='';
@@ -7060,7 +7066,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.33';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.34';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7576,7 +7582,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.33'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.34'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
