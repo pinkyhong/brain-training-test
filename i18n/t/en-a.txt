@@ -204,3 +204,17 @@
 587	Missed questions
 588	{n} more
 589	Wrong
+590	Leave run (not scored)
+591	Streak ended
+592	Daily workout left — not scored
+593	Run left — not scored
+594	Run ended
+595	Workout in progress — finish this game to continue
+596	Run in progress — finish this game to continue
+597	Tap again to restart
+598	Ready?
+599	Fixed 20 questions. Correct answers build a combo; harder levels add more complex operations. Scored by accuracy and time.
+600	Fixed 20 questions — answer as many as you can; your best combo counts toward the result.
+601	Look at a stack of cubes and pick the flat view seen from the arrow direction. 10 questions, scored by accuracy and time.
+602	Arrows mark the viewing direction: front, side, or top. Read the stack from that side.
+603	Download App
