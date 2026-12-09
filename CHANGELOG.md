@@ -3,14 +3,7 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
-## 未发布 · itch 上架合规收尾（v1.2.35）
-
-- itch 单机包的「反馈与建议」不再指向 GitHub Issues（对 itch 玩家是断裂体验），改为 itch 商店页评论区；网页版仍保留 Issues 入口。两处靠 `ITCH` 开关分流，地址集中在 `ABOUT` 的 `FB_URL` 常量，换 slug 只改一行。
-- 关于页补 Twemoji 署名：作者「Twitter, Inc and other contributors」、CC BY 4.0 链接、以及「inlined」修改说明。原先只在 `CREDITS.md` 和代码注释里，按 CC-BY 条款游戏内必须可见。
-- 三处陈旧注释里的「10 个成就 / N/10」改为 20：代码早在 v1.2.25 就是 20 个，注释没跟上，容易让人误判商店截图过期。
-- 存档实测：itch iframe 单机包在 Chrome 跨 3 次刷新、Safari 同站与跨站 iframe 各一次刷新后，`bt_save_*` / 语言 / 难度设置均保留，零报错。
-
-## 已发布 · 翻牌记忆列宽在 Safari 撑破容器（v1.2.34）
+## 未发布 · 翻牌记忆列宽在 Safari 撑破容器（v1.2.34）
 
 - 现象：iPhone Safari 上翻牌记忆整张卡片向右溢出，最右一列被屏幕裁掉，"记住每张卡片的位置"也不在视觉中心。Chrome / 安卓不出现。
 - 根因：`.ng-memo` 用 `grid-template-columns:repeat(N,1fr)`，`1fr` 实为 `minmax(auto,1fr)`，自动最小值等于内容 min-content。Safari 会从 `<svg viewBox="0 0 100 100">` 推出 100×100 固有尺寸，再加上 `.mc` 的 `padding:8%`（按 100 解析 = 8+8）→ 每格最小 116px。3 列就是 364px，撑破 318px 的网格容器，往右溢出 48px；Chrome 对百分比宽度的 SVG 取到的 min-content 是 0，所以只在 Safari 暴露。
