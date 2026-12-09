@@ -3,6 +3,21 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 图标内联兜底（v1.2.24）
+
+**症状**：桌面预览面板里打开本地 `index.html`，首页 16 张卡片图标全是碎图；线上站正常。
+
+**根因**：面板只渲染 HTML 本身，不挂同目录静态资源，`<img src="icons/xx.svg">` 全部 404。
+用 `file://` 或本地 http 打开时 29 张图 0 张坏图——所以不是代码 bug，是「单文件应用还依赖外链图标」这个结构问题。
+同样的坑在 APK 上也潜伏着：壳只热更 `index.html`，后加的游戏图标（balance/memo/view/reverse）在老 APK 上会碎。
+
+**做法**：`tools/inline_icons.py` 把所有被引用的 `icons/*.svg` 生成 `window.BT_ICO` 内联表（21 个 / 34.8KB）
+插在 `</head>` 前，挂一个捕获阶段的 `error` 监听：`<img>` 加载 `icons/*.svg` 失败才换成内联副本。
+图标文件存在时完全不触发（实测 `inlineUsed=0`），行为、体积收益都不变。
+
+- 新增 `tests/icon_inline.js`：校验每个外链 SVG 都有内联副本、文件存在时不误触发
+- 改图标后要重跑 `python3 tools/inline_icons.py`，否则内联副本会过期（`--check` 只检查不写）
+
 ## 未发布 · 体验提升八项（v1.2.23）
 
 对 `体验提升评审-2026-12-09` 只查「能玩但不够好玩」的那一轮：逐条复现后修 P1 八项
