@@ -45,11 +45,12 @@ const ok = (c, m) => console.log((c ? '  PASS' : '  FAIL') + '  ' + m);
   await sleep(400);
   const mq0 = await p.evaluate(() => NG.math.qIndex);
   await p.evaluate(() => { const c = NG.math.current.correct; ngAnswerOpt((c + 1) % NG.math.current.options.length); });
-  await sleep(700);
+  await sleep(1250);   // 答错后停 1000ms 让玩家看正确答案（v1.2.23 起），这里等它读完
   const m1 = await p.evaluate(() => ({ q: NG.math.qIndex, wrong: NG.math.wrong, total: NG.math.total }));
   ok(m1.q === mq0, '答错后题号不推进（' + mq0 + ' → ' + m1.q + '）');
   ok(m1.wrong === 1, '失误差计 1 次（实际 ' + m1.wrong + '）');
 
+  await p.waitForFunction('!NG.lock', { timeout: 4000 });
   const sameQ = await p.evaluate(() => {
     const c1 = NG.math.current.text; const before = NG.math.qIndex;
     const ci = NG.math.current.correct;
@@ -66,7 +67,7 @@ const ok = (c, m) => console.log((c ? '  PASS' : '  FAIL') + '  ' + m);
   await sleep(400);
   const pq0 = await p.evaluate(() => NG.math.qIndex);
   await p.evaluate(() => { ngAnswerOpt((NG.math.current.correct + 1) % NG.math.current.options.length); });
-  await sleep(700);
+  await sleep(1250);   // 练习模式答错也停 1000ms（同上）
   const pq1 = await p.evaluate(() => NG.math.qIndex);
   ok(pq1 === pq0 + 1, '练习模式答错后正常推进（' + pq0 + ' → ' + pq1 + '）');
 

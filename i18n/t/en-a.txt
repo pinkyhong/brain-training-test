@@ -200,3 +200,7 @@
 199	Find the numbers in order
 
 585	Left the Iron Run — this attempt will not be saved
+586	Correct answer
+587	Missed questions
+588	{n} more
+589	Wrong
