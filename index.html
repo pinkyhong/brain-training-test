@@ -75,6 +75,9 @@
   .rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
   .rec-card{background:#fff;border-radius:16px;padding:10px 11px;box-shadow:0 6px 16px rgba(90,70,140,.10);min-width:0;}
   .rec-card.empty{opacity:.45;}
+  .rec-card.train{grid-column:1/-1;background:linear-gradient(135deg,#EAF3FF,#E6F7F4);}
+  .rec-train-days{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;}
+  .rec-train-days span{min-width:30px;padding:4px 6px;border-radius:8px;background:#fff;color:#6E4FD0;font-size:11px;font-weight:900;text-align:center;}
   .rc-name{font-weight:900;font-size:13px;color:#4A4066;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .rc-diff{font-size:10px;font-weight:800;color:#9A96B0;margin:2px 0 4px;}
   .rc-val{font-weight:900;font-size:17px;color:#6E4FD0;}
@@ -83,12 +86,11 @@
   .rc-spark i.last{background:#9B5DE5;}
   .rec-empty{width:100%;text-align:center;color:#9A96B0;font-weight:700;font-size:14px;padding:40px 0;}
 
-  /* 暂停：对局页右下角悬浮按钮 + 全屏遮罩 */
-  .pause-btn{position:fixed;right:14px;right:calc(14px + env(safe-area-inset-right,0px));
-    bottom:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;
-    width:46px;height:46px;border:none;border-radius:50%;background:rgba(255,255,255,.92);color:#6E4FD0;
-    font-size:20px;font-weight:900;box-shadow:0 8px 22px rgba(90,70,140,.24);cursor:pointer;
-    align-items:center;justify-content:center;}
+  /* 暂停：由 JS 动态放入当前游戏顶栏，避免悬浮键遮住 HUD、提示和数独键盘 */
+  .pause-btn{position:static;z-index:40;flex:0 0 auto;width:44px;height:44px;padding:0;border:none;border-radius:14px;background:#fff;color:#6E4FD0;
+    font-size:19px;font-weight:900;box-shadow:0 4px 12px rgba(90,70,140,.14);cursor:pointer;
+    align-items:center;justify-content:center;transition:background .15s,color .15s;}
+  .pause-btn:active,.pause-btn:focus{background:#EFEAF9;color:#4D2E72;}
   #pauseOv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:none;align-items:center;justify-content:center;
     background:rgba(38,28,64,.55);backdrop-filter:blur(3px);}
   #pauseOv.on{display:flex;}
@@ -212,9 +214,9 @@
   .tut-btns button{flex:1;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;background:#F2EFF8;color:#5b4a86;cursor:pointer;}
   .tut-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
 
-  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:18px;}
+  .overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(30,20,60,.45);padding:calc(var(--sat) + 14px) 14px calc(var(--sab) + 14px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .overlay.on{display:flex;}
-  .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:92vw;--btfw12-width:min(92vw,380px);width:min(92vw,380px);box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative;}
+  .win-card{background:#fff;border-radius:24px;padding:24px 20px;width:92vw;--btfw12-width:min(92vw,380px);width:min(92vw,380px);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:0 24px 60px rgba(90,70,140,.3);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative;flex:0 0 auto;}
   /* 结算页大 emoji：弹入 + 光环扩散 + 四周撒花（撒花粒子由 winBurst() 动态生成） */
   .win-card .we{font-size:56px;line-height:1;position:relative;z-index:1;
     animation:wePop .66s cubic-bezier(.34,1.56,.64,1) both;}
@@ -431,7 +433,7 @@
   @keyframes sdPop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
   /* 候选字号原来取格宽的 0.2，320px 屏格宽 30px → 只有 6px，等于不可读；
      提到 0.34 并加深颜色（原 #9A96B0 对浅底仅 2.5:1）。 */
-  .sd-cell .notes{display:grid;width:100%;height:100%;padding:1px;color:#5D5773;font-weight:700;font-size:calc(var(--sdw,400px) / var(--sdn,9) * 0.34);}
+  .sd-cell .notes{display:grid;width:100%;height:100%;padding:1px;color:#5D5773;font-weight:700;font-size:calc(var(--sdw,400px) / var(--sdn,9) * 0.40);}
   .sd-cell .notes span{display:flex;align-items:center;justify-content:center;}
   .sd-status{width:92vw;--btfw67-width:var(--sdw,min(92vw,52vh,460px));width:var(--sdw,min(92vw,52vh,460px));display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--text2);font-size:13px;}
   .sd-status b{color:var(--text);font-size:16px;}
@@ -486,7 +488,7 @@
   .daily-card.done{background:linear-gradient(135deg,#4ECDC4,#7BD8D0);box-shadow:0 10px 24px rgba(78,205,196,.30);}
   .d3-card{background:linear-gradient(135deg,#5B8DEF,#4ECDC4);box-shadow:0 10px 24px rgba(91,141,239,.30);}
   .d3-card.done{background:linear-gradient(135deg,#9B5DE5,#6E4FD0);box-shadow:0 10px 24px rgba(155,93,229,.30);}
-  .daily-card .dc-left{min-width:0;overflow:hidden;}
+  .daily-card .dc-left{min-width:0;flex:1 1 auto;overflow:hidden;}
   .daily-card .dc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .dc-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;opacity:.92;margin-bottom:3px;white-space:nowrap;}
   .dc-name{display:block;font-size:17px;font-weight:800;line-height:1.2;}
@@ -638,8 +640,8 @@
   /* === 手机横置（矮屏）对局页适配：左右分栏，避免内容被裁 === */
   @media (orientation:landscape) and (max-height:540px){
     .screen{padding-top:calc(var(--sat) + 6px);padding-bottom:calc(var(--sab) + 8px);}
-    .topbar{min-height:34px;}
-    .icon-btn{width:34px;height:34px;border-radius:11px;font-size:18px;}
+    .topbar{min-height:44px;}
+    .icon-btn{width:44px;height:44px;border-radius:12px;font-size:18px;}
     .topbar .tm{font-size:17px;}
     .topbar .lv,.topbar .room{font-size:10px;min-height:0;line-height:1.25;}
     .hud{font-size:12px;} .hud b{font-size:14px;}
@@ -665,7 +667,7 @@
     #sdplay .sd-actions{grid-column:2;grid-row:3;width:auto;}
     #sdplay .sd-act{padding:6px 8px;font-size:12px;}
     #sdplay .sd-pad{grid-column:2;grid-row:4;width:auto;}
-    #sdplay .sd-key{padding:7px 0;min-height:0;font-size:15px;}
+    #sdplay .sd-key{padding:7px 0;min-height:44px;font-size:15px;}
 
     /* 新游戏：压缩卡片，迷宫方向键挪到右侧 */
     #ngplay .play-wrap{gap:6px;}
@@ -677,7 +679,7 @@
     .ng-chip{min-width:40px;height:40px;font-size:4vw;--btfw84-font-size:clamp(15px,4vw,20px);font-size:clamp(15px,4vw,20px);}
     /* 数立方体：矮屏里 4×4 立体图很高，宽度跟着视口高走；选项一行四列省高度 */
     .ng-cube{width:52vw;--btfw8-width:min(52vw,34vh,240px);width:min(52vw,34vh,240px);}
-    .ng-memo{width:40vw;--btfw10-width:min(40vw,34vh,220px);width:min(40vw,34vh,220px);gap:5px;}
+    .ng-memo{width:40vw;--btfw10-width:min(40vw,30vh,220px);width:min(40vw,30vh,220px);gap:5px;}
     .ng-memo .mc{padding:4%;}
     .ng-memo .mcq{font-size:4vh;--btfw11-font-size:clamp(14px,4vh,20px);font-size:clamp(14px,4vh,20px);}
     .ng-balance{width:72vw;--btfw14-width:min(72vw,60vh,470px);width:min(72vw,60vh,470px);flex-direction:row;align-items:center;justify-content:center;}
@@ -685,8 +687,8 @@
     .ng-opt-ic svg{width:13vw;--btfw16-width:min(13vw,15vh,70px);width:min(13vw,15vh,70px);}
     .ng-options{grid-template-columns:repeat(4,1fr);gap:8px;}
     .ng-maze-wrap{width:auto;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:14px;margin:0 auto;}
-    .ng-maze{width:42vw;--btfw94-width:min(42vw,80vh,340px);width:min(42vw,80vh,340px);}
-    .ng-dpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);margin-top:0;}
+    .ng-maze{width:42vw;--btfw94-width:min(42vw,76vh,340px);width:min(42vw,76vh,340px);}
+    .ng-dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);margin-top:0;}
     /* 连连看漏在横屏断点之外：844×390 下棋盘只有 218×150，单块 26px，屏幕 70% 空白 */
     #linkplay .link-board-wrap{width:72vh;--btfw17-width:min(72vh,72vw,520px);width:min(72vh,72vw,520px);}
     #linkplay .link-board{gap:5px;padding:7px;}
@@ -731,9 +733,11 @@
   #hub .hero h1{margin:4px 0 2px;}
   #hub .hero p{font-size:12px;}
   #hub .lang-row{margin-top:6px;gap:4px;}
-  #hub .lang-chip{font-size:10.5px;padding:3px 8px;}
-  #hub .aud-row{margin-top:4px;gap:4px;}
-  #hub .aud-chip{font-size:10.5px;padding:3px 8px;}
+  #hub .lang-chip{font-size:13px;padding:0 12px;min-height:44px;}
+  #hub .aud-row{margin-top:4px;gap:8px;}
+  #hub .aud-chip{font-size:13px;padding:0 12px;min-height:44px;}
+  #hub .lang-row{gap:8px;}
+  #hub .hub-cfg{width:280px;max-width:calc(100vw - 24px);}
   #hub .wrap{gap:12px;}
   #hub .daily-card{margin-bottom:0;}
   /* 宽屏矮窗（itch 嵌入 800×600 / 960×600、笔记本 1280×720、1024×768）：
@@ -2089,6 +2093,8 @@ var PAUSE=(function(){
   function resume(){
     if(!on) return;
     var delta=Date.now()-since, g=activeGame(), s=g?g.s():null;
+    /* 铁人进度条时钟用 IRON.t0 独立计时，需同步平移，否则暂停期间流逝的时间会在恢复后跳变 */
+    if(window.IRON&&IRON.active&&IRON.t0) IRON.t0+=delta;
     if(s){
       if(g.n==='ngplay'){
         /* NG 已有 ngStartTimer 会按 remaining/elapsed 重建 interval，不动 endAt */
@@ -2108,7 +2114,12 @@ var PAUSE=(function(){
   function syncBtn(){
     var b=document.getElementById('pauseBtn'); if(!b) return;
     var sc=document.querySelector('.screen.active');
-    b.style.display=(sc&&/^(play|memplay|linkplay|schplay|flplay|mgplay|sdplay|ngplay)$/.test(sc.id))?'flex':'none';
+    var visible=!!(sc&&/^(play|memplay|linkplay|schplay|flplay|mgplay|sdplay|ngplay)$/.test(sc.id));
+    b.style.display=visible?'flex':'none';
+    if(visible){
+      var bar=sc.querySelector('.topbar');
+      if(bar&&b.parentNode!==bar) bar.appendChild(b);
+    }
     b.textContent=on?'▶':'⏸';
   }
   return {pause:pause,resume:resume,toggle:toggle,isOn:function(){return on;},sync:syncBtn};
@@ -2244,11 +2255,11 @@ function finish(){
   if(window.BT_RT&&BT_RT.gpkActive()){ BT_RT.gpkDone(secs); return; }
   if(S.mode==='practice'){
     showWin('🎉','完成！','用时'+fmtTime(secs)+' · '+S.moves+' 步',
-      [ {t:'再来一局',p:true,fn:function(){ startPlay(S.n,'practice',rndSeed()); }},
+      [ {t:'再来一局',p:true,fn:function(){ hideWin(); startPlay(S.n,'practice',rndSeed()); }},
         {t:'返回',fn:function(){ hideWin(); show('practice'); }} ],
       {pb:PB.hit('slide','n'+S.n,{time:secs})});
   } else if(S.mode==='pkhost'){
-    var code=pkEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+S.moves+' 步',
       [ {t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
         {t:'再来一局',fn:function(){ hideWin(); startPlay(S.n,'pkhost',rndSeed()); }},
@@ -2455,7 +2466,8 @@ var PB=(function(){
     /* 记录一次成绩，返回 {first,isNew,best,metric} */
     hit:function(g,d,o){
       var m=M[g]||{k:'time'}, o2=o||{}, p=+(o2[m.k]), t=+(o2.time||0);
-      if(!isFinite(p) || (m.k!=='time' && p<=0)) return null;
+      /* 0 分也是有效战绩：既要在记录/趋势中留下，也要让结算页识别「全错」而不撒花 */
+      if(!isFinite(p) || (m.k!=='time' && m.k!=='correct' && p<=0)) return null;
       var old=read(g,d), first=!old, isNew=false;
       if(first) isNew=true;
       else if(BIG[m.k] ? p>old.p : p<old.p) isNew=true;
@@ -2520,10 +2532,10 @@ var PB=(function(){
 /* ===== 我的记录：把 51 个 PB 从 localStorage 里摊开，给「我有没有变强」一个答案 ===== */
 var RECORDS=(function(){
   var L={
-    'zh-Hans':{title:'我的记录',sum:function(n,g){return '已记录 '+n+' 项 · '+g+' 次对局';},empty:'还没有记录，去玩一局吧',no:'未玩'},
-    'zh-Hant':{title:'我的記錄',sum:function(n,g){return '已記錄 '+n+' 項 · '+g+' 次對局';},empty:'還沒有記錄，去玩一局吧',no:'未玩'},
-    'en':{title:'My records',sum:function(n,g){return n+' records · '+g+' rounds played';},empty:'No records yet — play a round',no:'Unplayed'},
-    'ja':{title:'マイ記録',sum:function(n,g){return n+' 件の記録 · '+g+' 回プレイ';},empty:'記録がまだありません',no:'未挑戦'}
+    'zh-Hans':{title:'我的记录',train:'每日训练 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已记录 '+n+' 项 · '+g+' 次对局';},empty:'还没有记录，去玩一局吧',no:'未玩'},
+    'zh-Hant':{title:'我的記錄',train:'每日訓練 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已記錄 '+n+' 項 · '+g+' 次對局';},empty:'還沒有記錄，去玩一局吧',no:'未玩'},
+    'en':{title:'My records',train:'Daily workout · last 7 days',days:function(n){return n+(n===1?' day':' days');},sum:function(n,g){return n+' records · '+g+' rounds played';},empty:'No records yet — play a round',no:'Unplayed'},
+    'ja':{title:'マイ記録',train:'デイリー訓練 · 直近7日',days:function(n){return n+' 日';},sum:function(n,g){return n+' 件の記録 · '+g+' 回プレイ';},empty:'記録がまだありません',no:'未挑戦'}
   };
   function lbl(){ return L[btLang()]||L['zh-Hans']; }
   function gameName(g){ try{ return (window.BT_CODE?BT_CODE.title({g:g}):g); }catch(e){ return g; } }
@@ -2545,17 +2557,23 @@ var RECORDS=(function(){
     }).join('');
   }
   function render(){
-    var all=PB.all(), L2=lbl();
+    var all=PB.all(), L2=lbl(), hist=[];
+    try{ hist=(window.DAILY3&&DAILY3.hist())||[]; }catch(e){}
     var title=document.getElementById('recTitle'); if(title) title.textContent=L2.title;
-    var games={}, rounds=0;
+    var games={}, rounds=hist.length;
     all.forEach(function(x){ games[x.g]=1; rounds+=x.hist.length; });
     var sum=document.getElementById('recSummary');
-    if(sum) sum.innerHTML='<b>'+all.length+'</b><div class="rs-sub">'+L2.sum(Object.keys(games).length,rounds)+'</div>';
+    if(sum) sum.innerHTML='<b>'+(all.length+(hist.length?1:0))+'</b><div class="rs-sub">'+L2.sum(Object.keys(games).length,rounds)+'</div>';
     var grid=document.getElementById('recGrid'); if(!grid) return;
     var empty=document.getElementById('recEmpty');
-    if(empty) empty.style.display=all.length?'none':'';
+    if(empty) empty.style.display=(all.length||hist.length)?'none':'';
     all.sort(function(a,b){ return (b.best.at||0)-(a.best.at||0); });
-    grid.innerHTML=all.map(function(x){
+    var train='';
+    if(hist.length){
+      var recent=hist.slice(-7).map(function(x){ return '<span>'+String(x.day).slice(5)+'<br>'+x.grade+'</span>'; }).join('');
+      train='<div class="rec-card train"><div class="rc-name">'+L2.train+'</div><div class="rc-diff">'+L2.days(hist.length)+'</div><div class="rec-train-days">'+recent+'</div></div>';
+    }
+    grid.innerHTML=train+all.map(function(x){
       var metric=(PB.metric?PB.metric(x.g):'time');
       var fake={game:x.g,best:x.best,metric:metric,d:x.d};
       return '<div class="rec-card">'
@@ -2627,6 +2645,19 @@ var DAILY=(function(){
     try{ localStorage.setItem(K_STREAK,JSON.stringify(s)); }catch(e){}
     try{ if(window.ACH) ACH.onStreak(s.days); }catch(e){}
     return s.days;
+  }
+  /* Daily 3 也计入同一套每日活跃/近 7 天归档，但不冒充「今日一题已完成」 */
+  function recordActivity(res){
+    var dt=today();
+    try{
+      var arc=[]; try{ arc=JSON.parse(localStorage.getItem(K_ARCHIVE)||'[]')||[]; }catch(e2){}
+      var hasToday=arc.some(function(x){ return x.date===dt; });
+      arc=arc.filter(function(x){ return !(x.date===dt&&x.game==='daily3'); });
+      if(!hasToday) arc.push({date:dt,game:'daily3',name:'Daily 3',res:res||'',at:Date.now()});
+      if(arc.length>30) arc=arc.slice(-30);
+      localStorage.setItem(K_ARCHIVE,JSON.stringify(arc));
+    }catch(e){}
+    var days=bump(); try{ render(); }catch(e){} return days;
   }
   /* 固定「中等」档：报告 2.3 点名 Smart As… 被骂的坑——16 款里某天抽到 9×9 数独，
      休闲玩家直接放弃、streak 断掉，跨天成绩也不可比。这里统一中等，数独降到 6×6。 */
@@ -2705,7 +2736,7 @@ var DAILY=(function(){
     }
   }
   function archive(){ try{ var a=JSON.parse(localStorage.getItem(K_ARCHIVE)||'[]'); return (a&&a.length)?a:[]; }catch(e){ return []; } }
-  return {spec:spec,launch:launch,onWin:onWin,cancel:cancel,render:render,archive:archive,
+  return {spec:spec,launch:launch,onWin:onWin,recordActivity:recordActivity,cancel:cancel,render:render,archive:archive,
           streak:function(){ return readStreak().days; },lbl:lbl};
 })();
 
@@ -2735,10 +2766,10 @@ var DAILY3=(function(){
     {key:'balance',name:'天平',val:'medium',label:'中等',par:50}
   ];
   var L={
-    'zh-Hans':{tag:'每日训练 · DAILY 3',go:'开始',done:'已完成',none:'每天 3 项 · 约 5 分钟',grade:function(g){return '评级 '+g;},title:'今日训练完成！'},
-    'zh-Hant':{tag:'每日訓練 · DAILY 3',go:'開始',done:'已完成',none:'每天 3 項 · 約 5 分鐘',grade:function(g){return '評級 '+g;},title:'今日訓練完成！'},
-    'en':{tag:'DAILY WORKOUT · 3',go:'Start',done:'Done',none:'3 games a day · about 5 min',grade:function(g){return 'Grade '+g;},title:'Daily workout complete!'},
-    'ja':{tag:'デイリー訓練 · 3',go:'始める',done:'完了',none:'毎日3種 · 約5分',grade:function(g){return '評価 '+g;},title:'今日の training 完了！'}
+    'zh-Hans':{tag:'每日训练 · DAILY 3',list:'3 款游戏',go:'开始',done:'已完成',none:'每天 3 项 · 约 5 分钟',copy:'复制今日训练卡',copied:'今日训练卡已复制',again:'再练一次',home:'返回首页',streak:'连续打卡',standard:'标准',cum:'累计',par:'基准',faster:'比上次快',slower:'比上次慢',avg:function(n){return '近 '+n+' 天平均';},grade:function(g){return '评级 '+g;},title:'今日训练完成！'},
+    'zh-Hant':{tag:'每日訓練 · DAILY 3',list:'3 款遊戲',go:'開始',done:'已完成',none:'每天 3 項 · 約 5 分鐘',copy:'複製今日訓練卡',copied:'今日訓練卡已複製',again:'再練一次',home:'返回首頁',streak:'連續打卡',standard:'標準',cum:'累計',par:'基準',faster:'比上次快',slower:'比上次慢',avg:function(n){return '近 '+n+' 天平均';},grade:function(g){return '評級 '+g;},title:'今日訓練完成！'},
+    'en':{tag:'DAILY WORKOUT · 3',list:'3 games',go:'Start',done:'Done',none:'3 games a day · about 5 min',copy:'Copy workout card',copied:'Workout card copied',again:'Train again',home:'Back home',streak:'day streak',standard:'Standard',cum:'Total',par:'par',faster:'Faster by',slower:'Slower by',avg:function(n){return n+'-day average';},grade:function(g){return 'Grade '+g;},title:'Daily workout complete!'},
+    'ja':{tag:'デイリー訓練 · 3',list:'3 種目',go:'始める',done:'完了',none:'毎日3種 · 約5分',copy:'今日の訓練卡をコピー',copied:'今日の訓練卡をコピーしました',again:'もう一度',home:'ホームへ',streak:'日連続',standard:'標準',cum:'合計',par:'基準',faster:'前回より',slower:'前回より',avg:function(n){return '直近'+n+'日平均';},grade:function(g){return '評価 '+g;},title:'今日の training 完了！'}
   };
   function lbl(){ return L[btLang()]||L['zh-Hans']; }
   function hash(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=(h*16777619)>>>0; } return h>>>0; }
@@ -2774,15 +2805,31 @@ var DAILY3=(function(){
     try{ localStorage.setItem(K_DONE,JSON.stringify(rec)); }catch(e){}
     var hist=readHist(); hist.push(rec); if(hist.length>30) hist=hist.slice(-30);
     try{ localStorage.setItem(K_HIST,JSON.stringify(hist)); }catch(e){}
-    var lines=IRON.events.map(function(e,i){ return (i+1)+'. '+e.name+'（'+e.label+'） · '+fmtTime(IRON.times[i]||0); }).join('<br>');
+    var L2=lbl(), days=0;
+    function evName(e){ try{ return BT_CODE.title({g:e.key}); }catch(e2){ return e.name; } }
+    function evLabel(e){
+      if(e.key==='flash') return L2.standard;
+      if(e.val==='easy') return btTr('简单');
+      if(e.val==='medium') return btTr('中等');
+      if(e.val==='hard') return btTr('困难');
+      return e.label;
+    }
+    var lines=IRON.events.map(function(e,i){ return (i+1)+'. '+evName(e)+'（'+evLabel(e)+'） · '+fmtTime(IRON.times[i]||0); }).join('<br>');
     var tail='';
     if(hist.length>1){
       var prev=hist[hist.length-2], diff=total-prev.total;
-      tail='<br>'+(diff<=0?('比上次快 '+fmtTime(-diff)):('比上次慢 '+fmtTime(diff)))+' · 近 '+hist.length+' 天平均 '+fmtTime(Math.round(hist.reduce(function(a,x){return a+x.total;},0)/hist.length));
+      tail='<br>'+(diff<=0?(L2.faster+' '+fmtTime(-diff)):(L2.slower+' '+fmtTime(diff)))+' · '+L2.avg(hist.length)+' '+fmtTime(Math.round(hist.reduce(function(a,x){return a+x.total;},0)/hist.length));
     }
-    var L2=lbl();
-    showWin('🏅',L2.title+' · '+g, '累计 '+fmtTime(total)+'（基准 '+fmtTime(sp.par)+'）<br>'+lines+tail,
-      [{t:'再练一次',p:true,fn:function(){ hideWin(); start(); }},{t:'返回首页',fn:function(){ hideWin(); show('hub'); }}]);
+    try{ if(window.DAILY) days=DAILY.recordActivity('Daily 3 · '+g+' · '+fmtTime(total)); }catch(e){}
+    function workoutCard(){
+      var u=''; try{ u=location.origin+location.pathname; }catch(e){}
+      return 'Dopamine Brain Gym · Daily 3 · '+g+'\n'+fmtTime(total)+' / par '+fmtTime(sp.par)
+        +'\n'+IRON.events.map(function(e,i){ return evName(e)+' '+fmtTime(IRON.times[i]||0); }).join(' · ')
+        +(days>1?('\n'+L2.streak+' '+days):'')+(u?('\n'+u):'');
+    }
+    showWin('🏅',L2.title+' · '+g, L2.cum+' '+fmtTime(total)+'（'+L2.par+' '+fmtTime(sp.par)+'）<br>'+lines+tail,
+      [{t:L2.again,p:true,fn:function(){ hideWin(); start(); }},{t:L2.home,fn:function(){ hideWin(); show('hub'); }},
+       {t:L2.copy,fn:function(){ copyText(workoutCard()); toast(L2.copied); }}],{noShare:true});
     try{ render(); }catch(e){}
   }
   function render(){
@@ -2790,8 +2837,8 @@ var DAILY3=(function(){
     var sp=spec(), done=readDone(), hist=readHist(), L2=lbl();
     var tag=document.getElementById('d3Tag'), n=document.getElementById('d3Name'), s=document.getElementById('d3Grade'), go=document.getElementById('d3Go');
     if(tag) tag.textContent=L2.tag;
-    if(n) n.textContent=sp.events.map(function(e){return e.name;}).join(' · ');
-    if(s) s.textContent=done?L2.grade(done.grade):(hist.length?('近 '+hist.length+' 天'):L2.none);
+    if(n) n.textContent=L2.list;
+    if(s) s.textContent=done?L2.grade(done.grade):(hist.length?(L2.avg(hist.length)):L2.none);
     if(go) go.textContent=done?L2.done:L2.go;
     card.classList.toggle('done',!!done);
   }
@@ -3155,12 +3202,22 @@ var BT_CODE=(function(){
   function get(){ return cur; }
 
   var RE=/#([A-Z]{4})-([A-Z0-9]{1,6})-([0-9A-Z]{1,7})(?:-(\d{1,5}))?/;
+  function validDiff(g,d){
+    var nums={slide:['3','4'],memory:['6','12','16'],schulte:['4','5','6'],maze:['7','9','11']};
+    if(nums[g]) return nums[g].indexOf(String(d))>=0;
+    if(g==='link') return ['6X4','6X6','8X6'].indexOf(String(d))>=0;
+    if(g==='flash') return d==='8';
+    if(g==='merge') return ['E','M','H'].indexOf(d)>=0;
+    if(g==='sudoku') return /^[469][EMH]$/.test(d);
+    if(window.NG_CFG&&NG_CFG[g]) return ['E','M','H'].indexOf(d)>=0;
+    return false;
+  }
   function parse(text){
     var m=RE.exec(String(text||'').toUpperCase());
     if(!m) return null;
     var g=BACK[m[1]]; if(!g) return null;
     var seed=parseInt(m[3],36);
-    if(isNaN(seed)) return null;
+    if(isNaN(seed)||!validDiff(g,m[2])) return null;
     return {g:g,d:m[2],seed:seed>>>0,time:m[4]?(+m[4]):0,code:m[0]};
   }
   /* 游戏名在 I18N_DICT 里已有三语译文，这里直接复用，别再维护一份 16×4 的表。
@@ -3404,8 +3461,8 @@ function showWin(emoji,title,sub,buttons,opt){
   var box=$('#winBtns');
   var list=buttons.slice(0);
   if(dRec && window.SHARE) list.push({t:DAILY.lbl().tag, fn:function(){ SHARE.open(dRec); }});
-  if(cur && window.BT_SHARE) list.push({t:winLbl().share, fn:function(){ BT_SHARE.send(cur); }});
-  if(cur && window.BT_SHARE) list.push({t:winLbl().card, fn:function(){ BT_SHARE.sendCard(cur,opt.pb); }});
+  if(cur && window.BT_SHARE && !opt.noShare) list.push({t:winLbl().share, fn:function(){ BT_SHARE.send(cur); }});
+  if(cur && window.BT_SHARE && !opt.noShare) list.push({t:winLbl().card, fn:function(){ BT_SHARE.sendCard(cur,opt.pb); }});
   list.forEach(function(b){
     var el=document.createElement('button'); el.textContent=b.t; if(b.p) el.className='primary';
     el.addEventListener('click', b.fn); box.appendChild(el);
@@ -3542,7 +3599,7 @@ $('#saveNick').addEventListener('click', function(){
   try{ localStorage.setItem('bt_nick', v); }catch(e){} toast('昵称已保存');
 });
 $('#playBack').addEventListener('click', function(){ stopTimer(); if(S.mode==='pkhost'||S.mode==='pkguest') show('pk'); else show('practice'); });
-$('#btnShuffle').addEventListener('click', function(){
+$('#btnShuffle').addEventListener('click', function(){ if(ironNoRestart()) return;
   if(S.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; }
   stopTimer();
   var m=(S.mode==='pkhost')?'pkhost':'practice';
@@ -3654,7 +3711,7 @@ function finishMem(){
        {t:'返回',fn:function(){ hideWin(); show('mempractice'); }}],
       {pb:PB.hit('memory','p'+M.pairs,{time:secs})});
   } else if(M.mode==='pkhost'){
-    var code=memEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+M.moves+' 步',
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); memStart(M.total,'pkhost',rndSeed()); }},
@@ -3705,7 +3762,7 @@ $('#memCreate').addEventListener('click', function(){ memStart(memPkSize,'pkhost
 $('#memJoin').addEventListener('click', function(){ var pk=memDecode($('#memCodeInput').value); if(!pk){ toast('挑战码无效'); return; } memStart(pk.total,'pkguest',pk.seed,pk); });
 $('#memSaveNick').addEventListener('click', function(){ var v=setNick($('#memNick').value); $('#memNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#memBack').addEventListener('click', function(){ stopMemTimer(); if(M.mode==='pkhost'||M.mode==='pkguest') show('mempk'); else show('mempractice'); });
-$('#memShuffle').addEventListener('click', function(){ if(M.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMemTimer(); var mo=(M.mode==='pkhost')?'pkhost':'practice'; memStart(M.total,mo,rndSeed()); });
+$('#memShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(M.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMemTimer(); var mo=(M.mode==='pkhost')?'pkhost':'practice'; memStart(M.total,mo,rndSeed()); });
 $('#memTutPrev').addEventListener('click', function(){ if(memTutIdx>0) renderMemTut(memTutIdx-1); });
 $('#memTutNext').addEventListener('click', function(){ if(memTutIdx<MEM_TUT.length-1) renderMemTut(memTutIdx+1); else { renderMemTut(0); show('memdetail'); } });
 
@@ -3839,7 +3896,7 @@ function finishLink(){
        {t:'返回',fn:function(){ hideWin(); show('linkpractice'); }}],
       {pb:PB.hit('link',L.cols+'x'+L.rows,{time:secs})});
   } else if(L.mode==='pkhost'){
-    var code=linkEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','用时'+fmtTime(secs)+' · '+L.moves+' 步',
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); linkStart(L.cols,L.rows,'pkhost',rndSeed()); }},
@@ -3892,7 +3949,7 @@ $('#linkCreate').addEventListener('click', function(){ linkStart(linkPkDim.cols,
 $('#linkJoin').addEventListener('click', function(){ var pk=linkDecode($('#linkCodeInput').value); if(!pk){ toast('挑战码无效'); return; } linkStart(pk.cols,pk.rows,'pkguest',pk.seed,pk); });
 $('#linkSaveNick').addEventListener('click', function(){ var v=setNick($('#linkNick').value); $('#linkNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#linkBack').addEventListener('click', function(){ stopLinkTimer(); if(L.mode==='pkhost'||L.mode==='pkguest') show('linkpk'); else show('linkpractice'); });
-$('#linkShuffle').addEventListener('click', function(){ if(L.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopLinkTimer(); var mo=(L.mode==='pkhost')?'pkhost':'practice'; linkStart(L.cols,L.rows,mo,rndSeed()); });
+$('#linkShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(L.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopLinkTimer(); var mo=(L.mode==='pkhost')?'pkhost':'practice'; linkStart(L.cols,L.rows,mo,rndSeed()); });
 $('#linkTutPrev').addEventListener('click', function(){ if(linkTutIdx>0) renderLinkTut(linkTutIdx-1); });
 $('#linkTutNext').addEventListener('click', function(){ if(linkTutIdx<LINK_TUT.length-1) renderLinkTut(linkTutIdx+1); else { renderLinkTut(0); show('linkdetail'); } });
 
@@ -3956,7 +4013,7 @@ function finishSch(){
        {t:'返回',fn:function(){ hideWin(); show('schpractice'); }}],
       {pb:PB.hit('schulte','n'+C.n,{time:adj})});
   } else if(C.mode==='pkhost'){
-    var code=schEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','用时'+fmtTime(secs)+' · 失误'+errs+' · 计入'+fmtTime(adj),
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); schStart(C.n,'pkhost',rndSeed()); }},
@@ -4007,7 +4064,7 @@ $('#schCreate').addEventListener('click', function(){ schStart(schPkN,'pkhost',r
 $('#schJoin').addEventListener('click', function(){ var pk=schDecode($('#schCodeInput').value); if(!pk){ toast('挑战码无效'); return; } schStart(pk.n,'pkguest',pk.seed,pk); });
 $('#schSaveNick').addEventListener('click', function(){ var v=setNick($('#schNick').value); $('#schNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#schBack').addEventListener('click', function(){ stopSchTimer(); if(C.mode==='pkhost'||C.mode==='pkguest') show('schpk'); else show('schpractice'); });
-$('#schShuffle').addEventListener('click', function(){ if(C.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopSchTimer(); var mo=(C.mode==='pkhost')?'pkhost':'practice'; schStart(C.n,mo,rndSeed()); });
+$('#schShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(C.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopSchTimer(); var mo=(C.mode==='pkhost')?'pkhost':'practice'; schStart(C.n,mo,rndSeed()); });
 $('#schTutPrev').addEventListener('click', function(){ if(schTutIdx>0) renderSchTut(schTutIdx-1); });
 $('#schTutNext').addEventListener('click', function(){ if(schTutIdx<SCH_TUT.length-1) renderSchTut(schTutIdx+1); else { renderSchTut(0); show('schdetail'); } });
 
@@ -4080,7 +4137,7 @@ function flFinish(){
       [{t:'再来一局',p:true,fn:function(){ hideWin(); flStart('practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('fldetail'); }}],
       {pb:PB.hit('flash','8',{correct:c,time:secs,n:8})});
   } else if(F.mode==='pkhost'){
-    var code=flEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','正确 '+c+'/8 · 用时'+fmtTime(secs),
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); flStart('pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('flpk'); }}],{code:code});
   } else {
@@ -4121,7 +4178,7 @@ $('#flCreate').addEventListener('click', function(){ flStart('pkhost',rndSeed())
 $('#flJoin').addEventListener('click', function(){ var pk=flDecode($('#flCodeInput').value); if(!pk){ toast('挑战码无效'); return; } flStart('pkguest',pk.seed,pk); });
 $('#flSaveNick').addEventListener('click', function(){ var v=setNick($('#flNick').value); $('#flNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#flBack').addEventListener('click', function(){ stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT); if(F.mode==='pkhost'||F.mode==='pkguest') show('flpk'); else show('fldetail'); });
-$('#flShuffle').addEventListener('click', function(){ if(F.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT); var mo=(F.mode==='pkhost')?'pkhost':'practice'; flStart(mo,rndSeed()); });
+$('#flShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(F.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopFlTimer(); clearTimeout(F.hideT); clearTimeout(F.stepT); var mo=(F.mode==='pkhost')?'pkhost':'practice'; flStart(mo,rndSeed()); });
 $('#flTutPrev').addEventListener('click', function(){ if(flTutIdx>0) renderFlTut(flTutIdx-1); });
 $('#flTutNext').addEventListener('click', function(){ if(flTutIdx<FL_TUT.length-1) renderFlTut(flTutIdx+1); else { renderFlTut(0); show('fldetail'); } });
 
@@ -4200,7 +4257,7 @@ function finishMg(win){
       [{t:'再来一局',p:true,fn:function(){ hideWin(); mgStart(D.diff,'practice',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpractice'); }}],
       {pb:PB.hit('merge',D.diff,{score:sc,time:secs})});
   } else if(D.mode==='pkhost'){
-    if(win){ var code=mgEncode();
+    if(win){ var code=BT_CODE.get().code;
       showWin('🚩','达成目标！','目标'+tg+' · 分数'+sc+' · 用时'+fmtTime(secs),
         [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},{t:'再来一局',fn:function(){ hideWin(); mgStart(D.diff,'pkhost',rndSeed()); }},{t:'返回',fn:function(){ hideWin(); show('mgpk'); }}],{code:code});
     } else showWin('✨','未达成目标','未到'+tg+'，无法生成挑战码',
@@ -4252,7 +4309,7 @@ $('#mgCreate').addEventListener('click', function(){ mgStart(mgPkDiff,'pkhost',r
 $('#mgJoin').addEventListener('click', function(){ var pk=mgDecode($('#mgCodeInput').value); if(!pk){ toast('挑战码无效'); return; } mgStart(pk.diff,'pkguest',pk.seed,pk); });
 $('#mgSaveNick').addEventListener('click', function(){ var v=setNick($('#mgNick').value); $('#mgNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#mgBack').addEventListener('click', function(){ stopMgTimer(); if(D.mode==='pkhost'||D.mode==='pkguest') show('mgpk'); else show('mgpractice'); });
-$('#mgShuffle').addEventListener('click', function(){ if(D.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMgTimer(); var mo=(D.mode==='pkhost')?'pkhost':'practice'; mgStart(D.diff,mo,rndSeed()); });
+$('#mgShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(D.mode==='pkguest'){ toast('PK 中不可更换盘面'); return; } stopMgTimer(); var mo=(D.mode==='pkhost')?'pkhost':'practice'; mgStart(D.diff,mo,rndSeed()); });
 $$('.mg-key').forEach(function(b){ b.addEventListener('click', function(){ mgMove(b.getAttribute('data-mv')); }); });
 /* 桌面用按钮/方向键，手机用滑动手势 */
 (function(){
@@ -4594,7 +4651,7 @@ function finishSd(){
        {t:'返回',fn:function(){ hideWin(); show('sdpractice'); }}],
       {pb:PB.hit('sudoku',SD.n+'-'+SD.diff,{time:secs})});
   } else if(SD.mode==='pkhost'){
-    var code=sdEncode();
+    var code=BT_CODE.get().code;
     showWin('🚩','本局完成','用时 '+fmtTime(secs)+' · '+lvl,
       [{t:'复制挑战码',p:true,fn:function(){ copyText(code); toast('挑战码已复制'); }},
        {t:'再来一局',fn:function(){ hideWin(); sdStart(SD.n,SD.diff,'pkhost',rndSeed()); }},
@@ -4646,7 +4703,7 @@ $('#sdCreate').addEventListener('click', function(){ sdStart(sdPkSize,sdPkDiff,'
 $('#sdJoin').addEventListener('click', function(){ var pk=sdDecode($('#sdCodeInput').value); if(!pk){ toast('挑战码无效'); return; } sdStart(pk.n,pk.diff,'pkguest',pk.seed,pk); });
 $('#sdSaveNick').addEventListener('click', function(){ var v=setNick($('#sdNick').value); $('#sdNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#sdBack').addEventListener('click', function(){ stopSdTimer(); if(SD.mode==='pkhost'||SD.mode==='pkguest') show('sdpk'); else show('sdpractice'); });
-$('#sdShuffle').addEventListener('click', function(){ if(SD.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopSdTimer(); var mo=(SD.mode==='pkhost')?'pkhost':'practice'; sdStart(SD.n,SD.diff,mo,rndSeed()); });
+$('#sdShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(SD.mode==='pkguest'){ toast('PK 中不可更换题目'); return; } stopSdTimer(); var mo=(SD.mode==='pkhost')?'pkhost':'practice'; sdStart(SD.n,SD.diff,mo,rndSeed()); });
 $('#sdUndo').addEventListener('click', sdDoUndo);
 $('#sdErase').addEventListener('click', sdErase);
 $('#sdNotes').addEventListener('click', sdToggleNotes);
@@ -4792,6 +4849,9 @@ function ironStartEvent(e){
   else if(e.key==='pattern') ngStart('pattern',String(e.val),sd,'practice');
   else if(e.key==='stroop') ngStart('stroop',String(e.val),sd,'practice');
   else if(e.key==='cube') ngStart('cube',String(e.val),sd,'practice');
+  /* 这四款也是 NG_CFG 纯实力题，收在 IRON_PROJECTS 池里却漏了分发分支，
+     铁人/Daily3 随机抽到就停在原地卡死——统一走 ngStart，难度是字符串档。 */
+  else if(e.key==='reverse'||e.key==='memo'||e.key==='view'||e.key==='balance') ngStart(e.key,String(e.val),sd,'practice');
 }
 function ironEventFail(){
   IRON.retries=(IRON.retries||0)+1;
@@ -4827,7 +4887,10 @@ var IRON_RAIL=(function(){
   }
   function cap(){ return (window.innerHeight<720)?1:2; }   /* 矮屏少画一条，给题目留空间 */
   function peers(){ return allPeers().slice(0,cap()); }
-  function title(){ return IRON.kind==='octa'?'铁人八项':(IRON.kind==='penta'?'铁人五项':'铁人三项'); }
+  function title(){
+    if(window.DAILY3&&IRON.daily3) return DAILY3.lbl().tag;
+    return IRON.kind==='octa'?'铁人八项':(IRON.kind==='penta'?'铁人五项':'铁人三项');
+  }
   function active(id){ var e=document.getElementById(id); return !!(e&&e.classList.contains('active')); }
   /* 当前项目的小题进度：答一题/配一对/填一格都算 */
   function sub(){
@@ -4890,6 +4953,9 @@ var IRON_RAIL=(function(){
   }
   function tick(){
     if(!box) return;
+    /* 暂停时定格进度条时钟，避免恢复后跳变（恢复时会在 PAUSE.resume 里平移 IRON.t0） */
+    var ov=document.getElementById('pauseOv');
+    if(ov&&ov.classList.contains('on')) return;
     var c=box.querySelector('.ir-clk'); if(!c) return;
     var t=IRON.t0?Math.floor((Date.now()-IRON.t0)/1000):0;
     c.textContent=fmtTime(t<0?0:t);
@@ -4962,6 +5028,10 @@ renderSdTut(0);
 /* ===== 新游戏通用框架：速算 / 迷宫 / 找规律 / 色词干扰 ===== */
 /* 铁人赛规则：出错不允许跳过，只能重答本题/重做本项，直至完成才进入下一条 */
 function ironStrict(){ return !!(window.IRON&&IRON.active); }
+function ironNoRestart(){
+  if(!ironStrict()) return false;
+  toast('铁人赛进行中，不能重新开始'); return true;
+}
 var NG_CFG={
   math:{name:'速算冲刺',icon:'icons/proj-math.svg',desc:'固定 20 题，答对会累积连击；题目越难运算越复杂，完成后按正确率与用时结算。',
     diffs:[{v:'easy',l:'简单',s:'20 以内加减'},{v:'medium',l:'中等',s:'加减乘'},{v:'hard',l:'困难',s:'乘除 / 混合'}],timer:'up',total:20,
@@ -5867,7 +5937,7 @@ $('#ngOnlineBtn').addEventListener('click', function(){ openOnline(NG.key); });
 $('#ngTutBtn').addEventListener('click', ngShowTut);
 $('#ngStartBtn').addEventListener('click', function(){ setLastDiff(NG.key,NG.diff); ngStart(NG.key,NG.diff,rndSeed()); });
 $('#ngBack').addEventListener('click', function(){ if(NG.mode==='pkhost'||NG.mode==='pkguest') show('ngpk'); else show('ngdetail'); });
-$('#ngShuffle').addEventListener('click', function(){ if(NG.mode==='pkguest'){ toast('PK 中不可更换题面'); return; } ngStart(NG.key,NG.diff,rndSeed(),NG.mode==='pkhost'?'pkhost':'practice',NG.pk); });
+$('#ngShuffle').addEventListener('click', function(){ if(ironNoRestart()) return; if(NG.mode==='pkguest'){ toast('PK 中不可更换题面'); return; } ngStart(NG.key,NG.diff,rndSeed(),NG.mode==='pkhost'?'pkhost':'practice',NG.pk); });
 $('#ngSaveNick').addEventListener('click', function(){ var v=setNick($('#ngNick').value); $('#ngNick').value=v; S.nickname=v; try{ localStorage.setItem('bt_nick',v); }catch(e){} toast('昵称已保存'); });
 $('#ngCreate').addEventListener('click', function(){ ngStart(NG.key,NG.diff,rndSeed(),'pkhost'); });
 $('#ngJoin').addEventListener('click', function(){ var pk=ngDecode($('#ngCodeInput').value); if(!pk){ toast('挑战码无效'); return; } ngStart(pk.key,pk.diff,pk.seed,'pkguest',pk); });
@@ -6191,7 +6261,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.13';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.21';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -6698,7 +6768,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.20'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.21'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；

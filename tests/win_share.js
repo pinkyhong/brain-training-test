@@ -91,9 +91,10 @@ const URL = process.env.BASE_URL || BASE;
     const cases = [
       '#CUBE-H-2N9C-42',
       '我玩了 #SLID-3-1Z-15 快来',
-      '#LINK-64-ABC',
+      '#LINK-6X4-ABC',
       '乱七八糟没有码',
       '#NOTGAME-1-1',
+      '#SLID-E-ABC',
     ];
     return cases.map(t => {
       const c = BT_CODE.parse(t);
@@ -171,9 +172,10 @@ const URL = process.env.BASE_URL || BASE;
   if (!/题号/.test(launched.room)) fail.push('对局页顶栏题号丢了：' + launched.room);
   if (!parse[0].ok || parse[0].g !== 'cube' || parse[0].time !== 42) fail.push('完整码解析错：' + JSON.stringify(parse[0]));
   if (!parse[1].ok || parse[1].g !== 'slide') fail.push('自然语言里的码解析错：' + JSON.stringify(parse[1]));
-  if (!parse[2].ok || parse[2].d !== '64' || parse[2].time !== 0) fail.push('无成绩码解析错：' + JSON.stringify(parse[2]));
+  if (!parse[2].ok || parse[2].d !== '6X4' || parse[2].time !== 0) fail.push('无成绩码解析错：' + JSON.stringify(parse[2]));
   if (parse[3].ok) fail.push('无关文本被误判成挑战码');
   if (parse[4].ok) fail.push('未知游戏被误判成挑战码');
+  if (parse[5].ok) fail.push('非法难度被误判成挑战码');
   if (!real.overlayOn) fail.push('真实玩完一局后结算层没出现');
   if (real.we !== '🎉') fail.push('真实结算的大图标不是 emoji：' + real.we);
   if (!new RegExp(real.expectSeed).test(real.qno)) fail.push(`真实结算题号不对：${real.qno}，期望含 ${real.expectSeed}`);
