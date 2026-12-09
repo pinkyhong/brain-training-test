@@ -2156,12 +2156,12 @@ var BT_PAL=(function(){
   var sets={
     A:{name:'马卡龙',ink:'#3B2E5A',cols:['#FFD3E0','#CFEFE6','#FFEFC0','#D5E3FF','#E6DAFF','#FFE0CC','#DDF3D6','#FFDCF0','#D3EEF6']},
     B:{name:'莫兰迪',ink:'#4A4152',cols:['#EBD6D6','#D8E4DC','#F0E4CB','#D7DEEA','#E0D8E8','#EBDDCF','#DCE7D5','#EFDAE3','#D6E4E8']},
-    C:{name:'果冻',ink:'#2E2350',cols:['#FF9FBB','#7FE0CC','#FFD86B','#9CB9FF','#BFA2F2','#FFB98A','#A8E6A0','#FFA8D8','#8FE0F0']},
+    C:{name:'果冻',ink:'#3B2E5A',cols:['#FF9FBB','#7FE0CC','#FFD86B','#9CB9FF','#BFA2F2','#FFB98A','#A8E6A0','#FFA8D8','#8FE0F0']},
     D:{name:'雾蓝紫',ink:'#3A3060',cols:['#E4DDF7','#D8E6F5','#F2DDE8','#DCEAE3','#F7E6D6','#E9E2FA','#DDEBF7','#F3E3EC','#E1EFE9']}
   };
-  var key='A';
-  try{ var sv=localStorage.getItem('bt_pal'); if(sv&&sets[sv]) key=sv; }catch(e){}
-  function set(k){ if(!sets[k]) return; key=k; try{ localStorage.setItem('bt_pal',k); }catch(e){} }
+  var key='C';                                    /* 定稿：果冻多巴胺 */
+  try{ var sv=localStorage.getItem('bt_pal2'); if(sv&&sets[sv]) key=sv; }catch(e){}
+  function set(k){ if(!sets[k]) return; key=k; try{ localStorage.setItem('bt_pal2',k); }catch(e){} }
   return {
     sets:sets,
     key:function(){ return key; },
@@ -7038,7 +7038,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.31';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.32';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7554,7 +7554,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.31'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.32'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
