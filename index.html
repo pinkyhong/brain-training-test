@@ -306,7 +306,16 @@
   .mtut-mini .mc.face img{width:62%;height:62%;object-fit:contain;}
   .mtut-mini .mc.hl{outline:4px solid #FFC93C;outline-offset:2px;animation:pulse 1s infinite;}
   .mtut-mini .mc.dim{opacity:.4;}
-  .link-board-wrap{width:92vw;--btfw17-width:min(92vw,56vh,520px);width:min(92vw,56vh,520px);}
+  .link-board-wrap{width:92vw;--btfw17-width:min(92vw,56vh,520px);width:min(92vw,56vh,520px);position:relative;}
+  /* 消除连线：画在棋盘之上，不吃点击 */
+  .link-line{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible;opacity:1;}
+  .link-line polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .link-line .ll-g{opacity:.7;}                     /* 整条线 70% 不透明：牌面能透出来 */
+  .link-line .ll-tail{stroke:#B49BE0;stroke-width:3.6;}
+  .link-line .ll-comet{stroke:#8A46DE;stroke-width:4.4;}
+  .link-line .ll-halo{fill:#8A46DE;opacity:.26;}
+  .link-line .ll-head{fill:#fff;stroke:#8A46DE;stroke-width:2.4;}
+  .link-line .ll-dot{fill:#8A46DE;stroke:#fff;stroke-width:2.4;}
   .link-board{width:100%;display:grid;grid-template-columns:repeat(var(--lc,6),1fr);gap:1.2vw;--btfw18-gap:clamp(4px,1.2vw,8px);gap:clamp(4px,1.2vw,8px);background:#EAE3F6;border-radius:20px;padding:1.6vw;--btfw19-padding:clamp(6px,1.6vw,10px);padding:clamp(6px,1.6vw,10px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
   .lcell{aspect-ratio:1;border-radius:10px;}
   .lcell.empty{background:rgba(255,255,255,.22);}
@@ -1352,7 +1361,7 @@ window.BT_ICO={"challenge":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="22" height="22"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M76,50 A26,26 0 1 1 50,24"/><path d="M43,15 L54,24 L43,33"/></g></svg>
         </button>
       </div>
-      <div class="link-board-wrap"><div class="link-board" id="linkBoard"></div></div>
+      <div class="link-board-wrap"><div class="link-board" id="linkBoard"></div><svg class="link-line" id="linkLine" aria-hidden="true"></svg></div>
       <div class="hud"><span>剩余 <b id="linkLeft">0</b> 对</span><span>步数 <b id="linkMoves">0</b></span></div>
     </div>
   </section>
@@ -4140,6 +4149,7 @@ function linkStart(cols,rows,mode,seed,pk){
   if(mode==='practice') saveLink();
 }
 function buildLinkBoard(){
+  linkClearLine();
   var b=$('#linkBoard'); b.innerHTML=''; b.style.setProperty('--lc',L.cols); L.cellEls=[];
   for(var r=0;r<L.rows;r++) for(var c=0;c<L.cols;c++){
     var cell=document.createElement('div'); cell.className='lcell';
@@ -4166,7 +4176,9 @@ function clickLink(r,c){
   if(s.r===r&&s.c===c){ linkSelect(r,c,false); L.sel=null; return; }
   if(L.grid[s.r][s.c]===L.grid[r][c] && linkConnect(s,{r:r,c:c})){
     SFX.judge(true);
-    linkSelect(s.r,s.c,false); var a=s, b={r:r,c:c}; L.sel=null; L.moves++; updateLinkHUD(); linkRemove(a,b);
+    linkSelect(s.r,s.c,false); var a=s, b={r:r,c:c}; L.sel=null; L.moves++; updateLinkHUD();
+    try{ var lp=linkPath(a,b); if(lp) linkDrawPath(lp); }catch(e){}
+    linkRemove(a,b);
   } else if(L.grid[s.r][s.c]===L.grid[r][c]){
     /* 同图案但连不通：这才是真的错，保留错误音 */
     SFX.judge(false);
@@ -4211,6 +4223,136 @@ function linkConnect(a,b){
     }
   }
   return false;
+}
+/* 与 linkConnect 同一套规则，但把路径点列返回来（棋盘扩展坐标：0 / C+1 是外侧通道）。
+   枚举顺序 = 拐点少的优先，所以拿到的就是最短的那个拐法。 */
+function linkPath(a,b){
+  var R=L.rows,C=L.cols,H=R+2,W=C+2, AR=a.r+1,AC=a.c+1,BR=b.r+1,BC=b.c+1;
+  function emp(r,c){
+    if(r<0||c<0||r>=H||c>=W) return false;
+    if(r===0||c===0||r===H-1||c===W-1) return true;
+    if(r===AR&&c===AC) return true;
+    if(r===BR&&c===BC) return true;
+    return L.grid[r-1][c-1]===null;
+  }
+  /* 两端点之间（不含两端）是否全通 */
+  function seg(r1,c1,r2,c2){
+    var i;
+    if(r1===r2){
+      var lo=Math.min(c1,c2), hi=Math.max(c1,c2);
+      for(i=lo+1;i<hi;i++) if(!emp(r1,i)) return false;
+      return true;
+    }
+    if(c1===c2){
+      var lo2=Math.min(r1,r2), hi2=Math.max(r1,r2);
+      for(i=lo2+1;i<hi2;i++) if(!emp(i,c1)) return false;
+      return true;
+    }
+    return false;
+  }
+  function P(r,c){ return {r:r,c:c}; }
+  if((AR===BR||AC===BC) && seg(AR,AC,BR,BC)) return [P(AR,AC),P(BR,BC)];
+  var cs=[[AR,BC],[BR,AC]], i;
+  for(i=0;i<2;i++){
+    if(!emp(cs[i][0],cs[i][1])) continue;
+    if(seg(AR,AC,cs[i][0],cs[i][1]) && seg(cs[i][0],cs[i][1],BR,BC)) return [P(AR,AC),P(cs[i][0],cs[i][1]),P(BR,BC)];
+  }
+  var r,c;
+  for(r=0;r<H;r++){                       /* 竖 → 横 → 竖 */
+    if(r===AR||r===BR) continue;
+    if(!emp(r,AC)||!emp(r,BC)) continue;
+    if(seg(AR,AC,r,AC) && seg(r,AC,r,BC) && seg(r,BC,BR,BC)) return [P(AR,AC),P(r,AC),P(r,BC),P(BR,BC)];
+  }
+  for(c=0;c<W;c++){                       /* 横 → 竖 → 横 */
+    if(c===AC||c===BC) continue;
+    if(!emp(AR,c)||!emp(BR,c)) continue;
+    if(seg(AR,AC,AR,c) && seg(AR,c,BR,c) && seg(BR,c,BR,BC)) return [P(AR,AC),P(AR,c),P(BR,c),P(BR,BC)];
+  }
+  return null;
+}
+function linkClearLine(){
+  var svg=document.getElementById('linkLine'); if(!svg) return;
+  if(L.lineT1){ clearTimeout(L.lineT1); L.lineT1=0; }
+  if(L.lineT2){ clearTimeout(L.lineT2); L.lineT2=0; }
+  if(L.lineRaf){ cancelAnimationFrame(L.lineRaf); L.lineRaf=0; }
+  svg.innerHTML=''; svg.style.opacity='1'; svg.style.transition='';
+}
+/* 把路径画成「彗星扫过」：浅紫尾迹先描出，深紫光段带着光点沿路径掠过，再整体淡出 */
+function linkDrawPath(path){
+  var svg=document.getElementById('linkLine');
+  var wrap=svg?svg.parentElement:null;
+  if(!svg||!wrap||!path||path.length<2||!L.cellEls.length) return;
+  var wr=wrap.getBoundingClientRect(), br=document.getElementById('linkBoard').getBoundingClientRect();
+  if(!wr.width||!br.width) return;
+  var pad=parseFloat(getComputedStyle(document.getElementById('linkBoard')).paddingLeft)||8;
+  var c0=L.cellEls[0].getBoundingClientRect();
+  var stepX=c0.width, stepY=c0.height;
+  if(L.cols>1){ stepX=L.cellEls[1].getBoundingClientRect().left-c0.left; }
+  if(L.rows>1&&L.cellEls[L.cols]){ stepY=L.cellEls[L.cols].getBoundingClientRect().top-c0.top; }
+  var kx=(br.left-wr.left)+(c0.left-br.left)+c0.width/2;   /* 第 0 列中心（相对 wrap） */
+  var ky=(br.top-wr.top)+(c0.top-br.top)+c0.height/2;
+  var edgeL=pad*0.5, edgeR=(br.left-wr.left)+br.width-pad*0.5;
+  var edgeT=pad*0.5, edgeB=(br.top-wr.top)+br.height-pad*0.5;
+  function px(p){
+    var x,y;
+    if(p.c===0) x=edgeL; else if(p.c===L.cols+1) x=edgeR; else x=kx+(p.c-1)*stepX;
+    if(p.r===0) y=edgeT; else if(p.r===L.rows+1) y=edgeB; else y=ky+(p.r-1)*stepY;
+    return [Math.round(x*10)/10, Math.round(y*10)/10];
+  }
+  var pts=[], total=0, i, last=null;
+  for(i=0;i<path.length;i++){
+    var q=px(path[i]); pts.push(q);
+    if(last){ total+=Math.abs(q[0]-last[0])+Math.abs(q[1]-last[1]); }
+    last=q;
+  }
+  var d=pts.map(function(p){ return p[0]+','+p[1]; }).join(' ');
+  var a0=pts[0], a1=pts[pts.length-1];
+  svg.setAttribute('width', Math.round(wr.width));
+  svg.setAttribute('height', Math.round(wr.height));
+  svg.innerHTML='<g class="ll-g">'
+    +'<polyline class="ll-tail" points="'+d+'"/>'
+    +'<polyline class="ll-comet" points="'+d+'"/>'
+    +'<circle class="ll-halo" cx="'+a0[0]+'" cy="'+a0[1]+'" r="10"/>'
+    +'<circle class="ll-head" cx="'+a0[0]+'" cy="'+a0[1]+'" r="5"/>'
+    +'<circle class="ll-dot" cx="'+a0[0]+'" cy="'+a0[1]+'" r="3.6"/>'
+    +'<circle class="ll-dot" cx="'+a1[0]+'" cy="'+a1[1]+'" r="3.6"/></g>';
+  var run=L.run;
+  var tail=svg.querySelector('.ll-tail'), comet=svg.querySelector('.ll-comet'), head=svg.querySelector('.ll-head'), halo=svg.querySelector('.ll-halo');
+  var len=total;
+  try{ if(tail&&tail.getTotalLength){ var gl=tail.getTotalLength(); if(gl>0) len=gl; } }catch(e){}
+  tail.style.strokeDasharray=len; tail.style.strokeDashoffset=len;
+  comet.style.strokeDasharray='46 9999'; comet.style.strokeDashoffset='46';
+  svg.style.opacity='1'; svg.style.transition='';
+  if(L.lineRaf){ cancelAnimationFrame(L.lineRaf); L.lineRaf=0; }
+  var start=0;                                          /* 彗星扫过：0-90ms 尾迹描出，0-150ms 光点跑到头 */
+  function tick(ts){
+    if(run!==L.run) return;
+    if(!start) start=ts;
+    var t=ts-start;
+    tail.style.strokeDashoffset=String(Math.round(len*(1-Math.min(1,t/90))*10)/10);
+    var pos=len*Math.min(1,t/150);
+    comet.style.strokeDashoffset=String(Math.round((46-pos)*10)/10);
+    try{
+      var pt=(tail.getPointAtLength&&tail.getPointAtLength(pos));
+      if(pt){
+        var hx=Math.round(pt.x*10)/10, hy=Math.round(pt.y*10)/10;
+        head.setAttribute('cx',hx); head.setAttribute('cy',hy);
+        halo.setAttribute('cx',hx); halo.setAttribute('cy',hy);
+      }
+    }catch(e){}
+    if(t<170) L.lineRaf=requestAnimationFrame(tick); else L.lineRaf=0;
+  }
+  L.lineRaf=requestAnimationFrame(tick);
+  if(L.lineT1) clearTimeout(L.lineT1);
+  if(L.lineT2) clearTimeout(L.lineT2);
+  L.lineT1=setTimeout(function(){
+    if(run!==L.run) return;
+    svg.style.transition='opacity .13s ease'; svg.style.opacity='0';
+  },150);
+  L.lineT2=setTimeout(function(){
+    if(run!==L.run) return;
+    svg.innerHTML=''; svg.style.transition=''; svg.style.opacity='1';
+  },300);
 }
 function linkFindAny(){
   var groups={}, r, c, v;
@@ -6786,7 +6928,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.28';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.30';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7302,7 +7444,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.28'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.30'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
