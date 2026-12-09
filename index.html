@@ -656,7 +656,7 @@
   .ach-n{font-size:13px;font-weight:800;color:#2E2049;}
   .ach-d{font-size:11px;color:#8B87A0;margin-top:1px;}
   .ach-item:not(.on) .ach-n{color:#A9A3BE;}
-  /* 成就进度条：9/10 和 0/10 原来长得一模一样，看不到「快到了」 */
+  /* 成就进度条：9/20 和 0/20 原来长得一模一样，看不到「快到了」 */
   .ach-body{flex:1;min-width:0;}
   .ach-bar{height:5px;border-radius:99px;background:#F2EFF8;overflow:hidden;margin-top:5px;}
   .ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9B5DE5,#FF6B9D);}
@@ -3340,7 +3340,7 @@ var SHARE=(function(){
   return {open:open,close:close};
 })();
 
-/* ===== 成就：10 个，本地解锁，解锁时飘条 ===== */
+/* ===== 成就：20 个，本地解锁，解锁时飘条 ===== */
 var ACH=(function(){
   var K='bt_ach', KS='bt_ach_s';
   var IDS=['first','p10','p100','all16','combo10','week','iron','perfect','pb5','pk',
@@ -3503,7 +3503,7 @@ var ACH=(function(){
     for(k in g){ if(g[k]) n++; }
     var c=document.getElementById('achCount'); if(c) c.textContent=n+' '+lb().of;
     var l=document.getElementById('achLabel'); if(l) l.textContent=lb().entry;
-    /* 浮层开着时又解锁了新成就：列表与 N/10 立刻刷新，不用关掉重开 */
+    /* 浮层开着时又解锁了新成就：列表与 N/20 立刻刷新，不用关掉重开 */
     if(ov&&ov.classList.contains('on')) paint();
   }
   var ov=null;
@@ -7046,6 +7046,8 @@ injectSaveButtons(); injectResumeButtons(); refreshResumeUI();
 /* ===== 关于 ===== */
 var ABOUT=(function(){
   var ov=null;
+  /* itch 单机包没有 GitHub 语境：反馈入口改到 itch 商店页评论区；网页版仍走 Issues。 */
+  var FB_URL=(typeof ITCH!=='undefined' && ITCH) ? 'https://pinkyhong.itch.io/dopamine-brain-gym' : 'https://github.com/pinkyhong/brain-training/issues';
   var L={'zh-Hans':{btn:'关于',title:'关于',games:'玩法数量',ver:'版本',auth:'作者',fb:'反馈与建议',close:'关闭',note:'无需安装、无需注册，所有成绩保存在本机浏览器。'},
     'zh-Hant':{btn:'關於',title:'關於',games:'玩法數量',ver:'版本',auth:'作者',fb:'意見回饋',close:'關閉',note:'免安裝、免註冊，所有成績保存在本機瀏覽器。'},
     en:{btn:'About',title:'About',games:'Games',ver:'Version',auth:'Author',fb:'Feedback',close:'Close',note:'No install, no sign-up. All scores stay in your browser.'},
@@ -7057,7 +7059,7 @@ var ABOUT=(function(){
     ov=document.createElement('div'); ov.id='abOv';
     ov.innerHTML='<div class="ach-box"><div class="ach-hd"><span id="abTtl"></span></div>'
       +'<div id="abBody"></div>'
-      +'<a class="ab-link" id="abFb" href="https://github.com/pinkyhong/brain-training/issues" target="_blank" rel="noopener"></a>'
+      +'<a class="ab-link" id="abFb" href="'+FB_URL+'" target="_blank" rel="noopener"></a>'
       +'<button class="ach-close" type="button" id="abClose"></button></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
@@ -7066,14 +7068,15 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.34';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.35';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
     ov.querySelector('#abBody').innerHTML=
       '<div class="ab-row"><span>'+T.games+'</span><b>16</b></div>'
       +'<div class="ab-row"><span>'+T.ver+'</span><b>'+ver+'</b></div>'
-      +'<p style="font-size:12px;color:#8B87A0;line-height:1.6;margin:8px 0 0">'+T.note+'</p>';
+      +'<p style="font-size:12px;color:#8B87A0;line-height:1.6;margin:8px 0 0">'+T.note+'</p>'
+      +'<p style="font-size:11px;color:#8B87A0;line-height:1.6;margin:6px 0 0">Icons: <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener" style="color:#7A4FC9">Twemoji</a> © Twitter, Inc and other contributors (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#7A4FC9">CC BY 4.0</a>), inlined.</p>';
     ov.classList.add('on');
   }
   function close(){ if(ov) ov.classList.remove('on'); }
@@ -7582,7 +7585,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.34'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.35'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；

@@ -44,9 +44,9 @@ const SHOTS = [
   },
   {
     key: 'ach', kicker: 'PROGRESSION',
-    title: 'Ten achievements to chase, quietly.',
+    title: 'Twenty achievements to chase, quietly.',
     desc: 'No coins, no energy bars. Just milestones that track how far you have actually come.',
-    chips: ['10 achievements', 'Daily streak'],
+    chips: ['20 achievements', 'Daily streak'],
   },
   {
     key: 'iron', kicker: 'IRON RUN · EIGHT GAMES',
