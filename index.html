@@ -81,6 +81,10 @@
   .rc-name{font-weight:900;font-size:13px;color:#4A4066;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .rc-diff{font-size:10px;font-weight:800;color:#9A96B0;margin:2px 0 4px;}
   .rc-val{font-weight:900;font-size:17px;color:#6E4FD0;}
+  .rc-avg{font-size:10.5px;font-weight:800;color:#9A96B0;margin-top:3px;}
+  .rc-avg b{font-size:10.5px;margin-left:2px;}
+  .rc-avg b.up{color:#2F8F5B;}
+  .rc-avg b.down{color:#E8657A;}
   .rc-spark{display:flex;align-items:flex-end;gap:2px;height:18px;margin-top:5px;}
   .rc-spark i{flex:1;background:#DFD3F5;border-radius:2px 2px 0 0;min-height:3px;}
   .rc-spark i.last{background:#9B5DE5;}
@@ -526,6 +530,14 @@
   .daily-row .dc-go{font-size:11.5px;}
   /* 每日归档：默认一行「近 7 天 x/7」，点开是 7 个日期点，漏玩的当天可补 */
   .daily-archive{width:100%;margin:-4px 0 12px;}
+  /* 连续天数节点：目前只有「连续 N 天」一个勾，第 4 天开始没有下一个目标 */
+  .streak-track{display:none;align-items:center;gap:8px;width:100%;margin:-2px 0 10px;padding:0 2px;}
+  .streak-track.on{display:flex;}
+  .st-dots{display:flex;gap:4px;flex:0 0 auto;}
+  .st-dots i{width:13px;height:6px;border-radius:99px;background:#EDE8F7;}
+  .st-dots i.on{background:linear-gradient(90deg,#9B5DE5,#FF6B9D);}
+  .st-txt{font-size:11.5px;font-weight:900;color:#6E4FD0;white-space:nowrap;}
+  .st-txt.done{color:#2F8F5B;}
   .da-toggle{width:100%;border:0;background:none;font-family:inherit;font-size:11px;font-weight:800;
     color:#8B87A0;padding:4px 2px;cursor:pointer;text-align:left;}
   .da-days{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;}
@@ -620,6 +632,11 @@
   .ach-n{font-size:13px;font-weight:800;color:#2E2049;}
   .ach-d{font-size:11px;color:#8B87A0;margin-top:1px;}
   .ach-item:not(.on) .ach-n{color:#A9A3BE;}
+  /* 成就进度条：9/10 和 0/10 原来长得一模一样，看不到「快到了」 */
+  .ach-body{flex:1;min-width:0;}
+  .ach-bar{height:5px;border-radius:99px;background:#F2EFF8;overflow:hidden;margin-top:5px;}
+  .ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9B5DE5,#FF6B9D);}
+  .ach-p{font-size:10px;font-weight:800;color:#8B87A0;margin-top:3px;}
   .ach-close{border:0;font-family:inherit;font-weight:800;font-size:13px;padding:10px;border-radius:13px;
     background:#EFEAF9;color:#6E4FD0;cursor:pointer;}
   .ach-records{width:100%;border:0;font-family:inherit;font-weight:800;font-size:14px;padding:12px;border-radius:13px;
@@ -886,6 +903,7 @@ window.BT_ICO={"challenge":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
         </span>
       </button>
       </div>
+      <div class="streak-track" id="streakTrack"></div>
       <div class="daily-archive" id="dailyArchive"></div>
       <div class="ach-row">
         <button class="ach-entry" id="achEntry" type="button" data-noi18n>
@@ -2643,10 +2661,10 @@ var PB=(function(){
 /* ===== 我的记录：把 51 个 PB 从 localStorage 里摊开，给「我有没有变强」一个答案 ===== */
 var RECORDS=(function(){
   var L={
-    'zh-Hans':{title:'我的记录',train:'每日训练 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已记录 '+n+' 项 · '+g+' 次对局';},empty:'还没有记录，去玩一局吧',no:'未玩'},
-    'zh-Hant':{title:'我的記錄',train:'每日訓練 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已記錄 '+n+' 項 · '+g+' 次對局';},empty:'還沒有記錄，去玩一局吧',no:'未玩'},
-    'en':{title:'My records',train:'Daily workout · last 7 days',days:function(n){return n+(n===1?' day':' days');},sum:function(n,g){return n+' records · '+g+' rounds played';},empty:'No records yet — play a round',no:'Unplayed'},
-    'ja':{title:'マイ記録',train:'デイリー訓練 · 直近7日',days:function(n){return n+' 日';},sum:function(n,g){return n+' 件の記録 · '+g+' 回プレイ';},empty:'記録がまだありません',no:'未挑戦'}
+    'zh-Hans':{title:'我的记录',train:'每日训练 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已记录 '+n+' 项 · '+g+' 次对局';},empty:'还没有记录，去玩一局吧',no:'未玩',avg:'近 5 次平均'},
+    'zh-Hant':{title:'我的記錄',train:'每日訓練 · 近 7 天',days:function(n){return n+' 天';},sum:function(n,g){return '已記錄 '+n+' 項 · '+g+' 次對局';},empty:'還沒有記錄，去玩一局吧',no:'未玩',avg:'近 5 次平均'},
+    'en':{title:'My records',train:'Daily workout · last 7 days',days:function(n){return n+(n===1?' day':' days');},sum:function(n,g){return n+' records · '+g+' rounds played';},empty:'No records yet — play a round',no:'Unplayed',avg:'Last 5 avg'},
+    'ja':{title:'マイ記録',train:'デイリー訓練 · 直近7日',days:function(n){return n+' 日';},sum:function(n,g){return n+' 件の記録 · '+g+' 回プレイ';},empty:'記録がまだありません',no:'未挑戦',avg:'直近5回の平均'}
   };
   function lbl(){ return L[btLang()]||L['zh-Hans']; }
   function gameName(g){ try{ return (window.BT_CODE?BT_CODE.title({g:g}):g); }catch(e){ return g; } }
@@ -2677,6 +2695,27 @@ var RECORDS=(function(){
       return '<i class="'+(i===last.length-1?'last':'')+'" style="height:'+h+'px"></i>';
     }).join('');
   }
+  /* 记录卡只写「个人最佳」看不出趋势：近 5 次平均 + 与再往前 5 次的比例，
+     才是「我有没有变强」的答案。time/steps 越小越好，correct/score 越大越好。 */
+  function fmtV(metric,v){
+    if(metric==='time') return fmtTime(Math.round(v));
+    if(metric==='steps') return btTr('{v} 步').replace('{v}',String(Math.round(v)));
+    if(metric==='correct') return (Math.round(v*10)/10)+'';
+    return btTr('{v} 分').replace('{v}',String(Math.round(v)));
+  }
+  function avgLine(hist,metric){
+    var a=(hist||[]).map(function(x){ return +x.p; }).filter(function(v){ return isFinite(v); });
+    if(a.length<2) return '';
+    var f=function(arr){ var s=0,i; for(i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; };
+    var last=a.slice(-5), prev=a.slice(-10,-5), cur=f(last), pct=null;
+    if(prev.length){ var old=f(prev); if(old) pct=((metric==='time'||metric==='steps')?(old-cur):(cur-old))/old*100; }
+    var arrow='';
+    if(pct!==null&&Math.abs(pct)>=1){
+      var up=pct>0;
+      arrow='<b class="'+(up?'up':'down')+'">'+(up?'↑':'↓')+Math.round(Math.abs(pct))+'%</b>';
+    }
+    return '<div class="rc-avg">'+lbl().avg+' '+fmtV(metric,Math.round(cur*10)/10)+' '+arrow+'</div>';
+  }
   function render(){
     var all=PB.all(), L2=lbl(), hist=[];
     try{ hist=(window.DAILY3&&DAILY3.hist())||[]; }catch(e){}
@@ -2701,6 +2740,7 @@ var RECORDS=(function(){
         +'<div class="rc-name">'+gameName(x.g)+'</div>'
         +'<div class="rc-diff">'+diffName(x.d,x.g)+'</div>'
         +'<div class="rc-val">'+PB.line(fake)+'</div>'
+        +avgLine(x.hist,metric)
         +'<div class="rc-spark">'+spark(x.hist,metric)+'</div></div>';
     }).join('');
   }
@@ -2769,10 +2809,10 @@ var DAILY=(function(){
   ];
   var cur=null;
   var LBL={
-    'zh-Hans':{tag:'今日一题',go:'开始',done:'已完成',none:'还没开始',streak:function(n){return '连续活跃 '+n+' 天';},line:'今日全球同一题',archive:'近 7 天',today:'今天'},
-    'zh-Hant':{tag:'今日一題',go:'開始',done:'已完成',none:'還沒開始',streak:function(n){return '連續活躍 '+n+' 天';},line:'今日全球同一題',archive:'近 7 天',today:'今天'},
-    'en':{tag:'DAILY PUZZLE',go:'Play',done:'Done',none:'No streak yet',streak:function(n){return n+'-day active streak';},line:'Same puzzle worldwide today',archive:'Last 7 days',today:'Today'},
-    'ja':{tag:'今日の問題',go:'スタート',done:'完了',none:'まだ未挑戦',streak:function(n){return n+'日連続プレイ';},line:'世界中で同じ問題',archive:'直近7日',today:'今日'}
+    'zh-Hans':{tag:'今日一题',go:'开始',done:'已完成',none:'还没开始',streak:function(n){return '连续活跃 '+n+' 天';},line:'今日全球同一题',archive:'近 7 天',today:'今天',ms:function(d){return '连续 '+d+'/7 天';},msNext:function(n){return '再 '+n+' 天';},msDone:'7 天连击达成'},
+    'zh-Hant':{tag:'今日一題',go:'開始',done:'已完成',none:'還沒開始',streak:function(n){return '連續活躍 '+n+' 天';},line:'今日全球同一題',archive:'近 7 天',today:'今天',ms:function(d){return '連續 '+d+'/7 天';},msNext:function(n){return '再 '+n+' 天';},msDone:'7 天連擊達成'},
+    'en':{tag:'DAILY PUZZLE',go:'Play',done:'Done',none:'No streak yet',streak:function(n){return n+'-day active streak';},line:'Same puzzle worldwide today',archive:'Last 7 days',today:'Today',ms:function(d){return d+'/7 days';},msNext:function(n){return n+' to go';},msDone:'7-day streak!'},
+    'ja':{tag:'今日の問題',go:'スタート',done:'完了',none:'まだ未挑戦',streak:function(n){return n+'日連続プレイ';},line:'世界中で同じ問題',archive:'直近7日',today:'今日',ms:function(d){return d+'/7 日';},msNext:function(n){return 'あと '+n+' 日';},msDone:'7日連続達成'}
   };
   function lbl(){ return LBL[btLang()]||LBL['zh-Hans']; }
   function pad2(n){ return n<10?('0'+n):(''+n); }
@@ -2879,6 +2919,19 @@ var DAILY=(function(){
     if(s) s.textContent=st.days>0?L.streak(st.days):(st.broken?(btTr('已断签')+' · '+L.streak(st.prev)):L.none);
     if(g) g.textContent=done?L.done:L.go;
     card.classList.toggle('done',!!done);
+    /* 连续天数节点：3 天 / 7 天两档，只显示「还差几天」，不给已断签的人添堵 */
+    var track=document.getElementById('streakTrack');
+    if(track){
+      var d0=st.days||0, cap=7;
+      if(d0<1){ track.className='streak-track'; track.innerHTML=''; }
+      else {
+        var dots='';
+        for(var k=0;k<cap;k++) dots+='<i class="'+(k<Math.min(d0,cap)?'on':'')+'"></i>';
+        track.className='streak-track on';
+        track.innerHTML='<span class="st-dots">'+dots+'</span><span class="st-txt'+(d0>=cap?' done':'')+'">'
+          +(d0>=cap?L.msDone:(L.ms(d0)+' · '+L.msNext(cap-d0)))+'</span>';
+      }
+    }
     /* 近 7 天归档 */
     var box=document.getElementById('dailyArchive');
     if(box){
@@ -3026,7 +3079,7 @@ var SHARE=(function(){
   var L={
     'zh-Hans':{brand:'多巴胺脑力锻炼营',tag:'今日全球同一题',streak:function(n){return '连续打卡 '+n+' 天';},foot:'同题同种子 · 来试试能不能赢我',btnSave:'保存图片',btnShare:'分享',close:'关闭'},
     'zh-Hant':{brand:'多巴胺腦力鍛鍊營',tag:'今日全球同一題',streak:function(n){return '連續打卡 '+n+' 天';},foot:'同題同種子 · 來試試能不能贏我',btnSave:'儲存圖片',btnShare:'分享',close:'關閉'},
-    'en':{brand:'Dopamine Brain Camp',tag:'Same puzzle worldwide today',streak:function(n){return n+'-day active streak';},foot:'Same seed. Think you can beat me?',btnSave:'Save image',btnShare:'Share',close:'Close'},
+    'en':{brand:'Dopamine Brain Gym',tag:'Same puzzle worldwide today',streak:function(n){return n+'-day active streak';},foot:'Same seed. Think you can beat me?',btnSave:'Save image',btnShare:'Share',close:'Close'},
     'ja':{brand:'ドーパミン脳トレキャンプ',tag:'世界中で同じ問題',streak:function(n){return n+'日連続プレイ';},foot:'同じシード。勝てるものなら勝ってみて',btnSave:'画像を保存',btnShare:'シェア',close:'閉じる'}
   };
   function t(){ return L[btLang()]||L['zh-Hans']; }
@@ -3303,6 +3356,16 @@ var ACH=(function(){
   }
   function onIron(){ var s=readS(); s.iron++; saveS(s); try{ check(); }catch(e){} }
   function onPk(){ var s=readS(); s.pk++; saveS(s); try{ check(); }catch(e){} }
+  /* 每条成就「还差多少」。数据本来就在 bt_ach_s 里，只是从来没画出来。 */
+  function prog(id){
+    var s=readS(), n=0, k;
+    for(k in s.games){ if(s.games[k]) n++; }
+    var M={first:[s.plays,1], p10:[s.plays,10], p100:[s.plays,100], all16:[n,16],
+           combo10:[s.combo||0,10], week:[s.week||0,7], iron:[s.iron||0,1],
+           perfect:[s.perfect||0,1], pb5:[s.pb||0,5], pk:[s.pk||0,1]};
+    var a=M[id]||[0,1];
+    return {cur:Math.max(0,Math.min(a[0],a[1])), max:a[1]};
+  }
 
   function paint(){
     if(!ov) return;
@@ -3310,10 +3373,14 @@ var ACH=(function(){
     for(k in g){ if(g[k]) n++; }
     ov.querySelector('#achSub').textContent=n+' '+lb().of;
     for(i=0;i<IDS.length;i++){
-      var on=!!g[IDS[i]];
+      var on=!!g[IDS[i]], pr=on?null:prog(IDS[i]), extra='';
+      if(pr&&pr.max>1){
+        var pct=Math.round(pr.cur/pr.max*100);
+        extra='<div class="ach-bar"><i style="width:'+pct+'%"></i></div><div class="ach-p">'+pr.cur+' / '+pr.max+'</div>';
+      }
       html+='<div class="ach-item'+(on?' on':'')+'">'
         +'<div class="ach-ico">'+(on?'✓':(i+1))+'</div>'
-        +'<div><div class="ach-n">'+nm()[i]+'</div><div class="ach-d">'+ds()[i]+'</div></div>'
+        +'<div class="ach-body"><div class="ach-n">'+nm()[i]+'</div><div class="ach-d">'+ds()[i]+'</div>'+extra+'</div>'
         +'</div>';
     }
     ov.querySelector('#achList').innerHTML=html;
@@ -3488,19 +3555,25 @@ var BT_SHARE=(function(){
   function card(c,pb){
     if(!c) return '';
     var t=lbl(), name=BT_CODE.title(c), diff=BT_CODE.diffLabel(c);
-    var blocks='';
+    /* 品牌名四处不一致（Gym/Camp/道場/キャンプ）——统一走词表里的那条 */
+    var brand=btTr('多巴胺脑力锻炼营')||'Dopamine Brain Gym';
+    var line2='';
     if(pb && pb.n>0 && pb.metric==='correct'){
       var right=Math.max(0,Math.min(pb.n,pb.p));
-      blocks='🟩'.repeat(right)+'⬜'.repeat(pb.n-right)+'  '+pb.p+'/'+pb.n;
-    } else if(pb && pb.best){
-      var isBest=!!pb.isNew;
-      blocks=(isBest?'🟩🟩🟩🟩🟩':'🟨🟨🟨⬜⬜')+'  '+(isBest?btTr('新纪录！'):PB.fmt?(PB.fmt(c.g,pb.best)||''):'');
+      line2='🟩'.repeat(right)+'⬜'.repeat(pb.n-right)+'  '+pb.p+'/'+pb.n+(c.time>0?('  '+fmtTime(c.time)):'');
+    } else {
+      var cur=c.time>0?fmtTime(c.time):'';
+      if(pb && pb.isNew) line2='🟩🟩🟩🟩🟩  '+cur+'  '+btTr('新纪录！');
+      else if(pb && pb.best && pb.metric==='time') line2='🟨🟨🟨⬜⬜  '+cur+' · '+btTr('个人最佳')+' '+fmtTime(pb.best.p);
+      else if(pb && pb.best && pb.metric==='steps') line2='🟨🟨🟨⬜⬜  '+cur+' · '+btTr('个人最佳')+' '+btTr('{v} 步').replace('{v}',String(pb.best.p));
+      else line2='🟨🟨🟨⬜⬜  '+(cur||'');
     }
+    /* 连续天数原来硬写英文 day streak：中文/日文玩家发出去是中英混排 */
     var streak='';
-    try{ var st=(window.DAILY&&DAILY.streak())||0; if(st>1) streak='\n🔥 '+st+' day streak'; }catch(e){}
+    try{ var st=(window.DAILY&&DAILY.streak())||0; if(st>1) streak='\n🔥 '+DAILY.lbl().streak(st); }catch(e){}
     var u=link(c);
-    return 'Dopamine Brain Gym · '+name+(diff?(' · '+diff):'')+'\n'
-      +blocks+(c.time>0?('  '+fmtTime(c.time)):'')+'\n'
+    return brand+' · '+name+(diff?(' · '+diff):'')+'\n'
+      +line2+'\n'
       +'Code '+c.code+streak+(u?('\n'+t.link+u):'');
   }
   function sendCard(c,pb){
@@ -6620,6 +6693,9 @@ injectSaveButtons(); injectResumeButtons(); refreshResumeUI();
   var doc=document.documentElement;
   var req=doc.requestFullscreen||doc.webkitRequestFullscreen||doc.msRequestFullscreen;
   if(!req) return;
+  /* itch 的 iframe 没给 allowfullscreen：requestFullscreen 对象在，调了只会 reject，
+     按钮点了像坏的。有 fullscreenEnabled 就以它为准（老 WebView 没有这个属性，值为 undefined，不算 false）。 */
+  try{ if(document.fullscreenEnabled===false){ btn.style.display='none'; return; } }catch(e){}
   btn.style.display='';
   var L={'zh-Hans':['全屏','退出全屏'],'zh-Hant':['全螢幕','退出全螢幕'],
     en:['Fullscreen','Exit fullscreen'],ja:['全画面','全画面解除']};
@@ -6663,7 +6739,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.26';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.27';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7179,7 +7255,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.26'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.27'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；

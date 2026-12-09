@@ -1,0 +1,24 @@
+# Cloudflare Pages 响应头（GitHub Pages 不认这个文件，只对 CF 通道生效）
+#
+# 目的：index.html 必须每次回源（APK 靠它热更新），但图标/清单这类东西没必
+# 要每次重下——冷缓存 FCP 4.6s 里有一部分是跨境 TTFB + 10 分钟缓存过期后重拉。
+# 规则按顺序叠加，后面的同名字段覆盖前面的。
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+
+# 图标与截图：内容几乎不变，给一天，别用 immutable（换图标是同一个文件名）
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/*.webmanifest
+  Cache-Control: public, max-age=3600
+
+# 安装包走的是「最新」固定名，缓存久了会把旧包发出去
+/brain-training.apk
+  Cache-Control: public, max-age=600
+/brain-training-legacy.apk
+  Cache-Control: public, max-age=600
+/version.json
+  Cache-Control: public, max-age=60

@@ -95,7 +95,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // ---- 7 版本号：首页与代码常量一致 ----
   const ver = await p.evaluate(() => ({ web: (document.getElementById('verWeb') || {}).textContent || '', c: window.BT_WEB_VER }));
-  ok('M10 首页版本号 = 代码常量', ver.web.trim() === ver.c && ver.c === '1.2.26', JSON.stringify(ver));
+  ok('M10 首页版本号 = 代码常量', ver.web.trim() === ver.c && /^\d+\.\d+\.\d+$/.test(ver.c), JSON.stringify(ver));
 
   // ---- 8 首页记录入口 ----
   const recEntry = await p.evaluate(() => {

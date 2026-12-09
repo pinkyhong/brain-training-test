@@ -3,6 +3,19 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 留存与性能（v1.2.27）
+
+报告第六节「留存六件事」里三件纯前端的 + 第五节性能细节。首屏信息层级（报告第三节）按要求**本轮不动**。
+
+- **成就进度条**：`bt_ach_s` 里的 plays/games/combo/week/pb 一直没画出来，9/10 和 0/10 长得一样。每条未解锁成就补进度条 + `3 / 10`；`max=1` 的一次性成就（初次通关、铁人、分毫不差、应战者）不画空条。
+- **记录页近 5 次平均**：卡片原来只有「个人最佳」，看不出趋势。新增 `avgLine()`：近 5 次平均 + 与再往前 5 次的比例箭头（↑ 变好 / ↓ 变差，time/steps 越小越好，correct/score 越大越好），不足 2 次不显示。
+- **连续天数节点**：首页每日卡下方加 7 格轨道，显示 `连续 3/7 天 · 再 4 天`，满 7 天变「7 天连击达成」；0 天（含已断签）不显示，不给断签的人添堵。文案进 `DAILY` 自己的四语字典，不占词表。
+- **分享卡**：品牌名统一取词表（en 原来是 `Dopamine Brain Camp`，与 h1 的 `Gym` 不一致）；`🔥 N day streak` 硬编码英文改成 `DAILY.lbl().streak()`；计时类不再用「🟨🟨🟨⬜⬜」占位，改成「用时 · 个人最佳 01:12」。
+- **全屏按钮**：补 `document.fullscreenEnabled===false` 判断（itch iframe 没给 allowfullscreen，点全屏只会 reject，像坏键）。老 WebView 没这个属性，值为 undefined，不受影响。
+- **Cloudflare 缓存头**：新增 `_headers`（index.html 必须回源，图标 1 天、manifest 1 小时、APK 10 分钟），`deploy_cf.sh` 一并上传。冷缓存 FCP 4.6s 的主因是 GH Pages 跨境 TTFB，CF 通道本身不需要改代码。
+- **`sw.js` 保留**：报告建议删，实际删不得——`build_two.sh` 无条件 `cp`，APK assets 也靠它返回；文件里写清了「为什么故意留着空实现」。
+- 新增 `tests/retain.js` 13 条断言。
+
 ## 未发布 · itch 评审第二批 M10（v1.2.26）
 
 报告「M10 其他确认的 P2」十条逐条修，都是「不至于崩溃但会让人起疑」的小病。

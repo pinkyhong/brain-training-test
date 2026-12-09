@@ -38,7 +38,7 @@ export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
 # 1) 组装静态文件：只发运行时需要的，不带开发文档 / 脚本
 rm -rf "$DIST"
 mkdir -p "$DIST"
-for f in index.html supabase.js sw.js manifest.webmanifest CREDITS.md .nojekyll; do
+for f in index.html supabase.js sw.js manifest.webmanifest CREDITS.md .nojekyll _headers; do
   [ -f "$f" ] && cp "$f" "$DIST/"
 done
 # 分语言 manifest（运行时按语言切换，缺了 CF 通道的桌面应用名不会跟着变）
