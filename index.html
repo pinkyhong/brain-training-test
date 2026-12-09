@@ -286,7 +286,7 @@
   .size-grid.three{grid-template-columns:repeat(3,1fr);}
   .mem-board-wrap{width:92vw;--btfw13-width:min(92vw,58vh,520px);width:min(92vw,58vh,520px);}
   .mem-board{width:100%;display:grid;grid-template-columns:repeat(var(--mc,3),1fr);gap:2vw;--btfw14-gap:clamp(8px,2vw,14px);gap:clamp(8px,2vw,14px);}
-  .mcard{aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;perspective:900px;transition:transform .12s;}
+  .mcard{aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;transition:transform .12s;}
   .mcard:active{transform:scale(.97);}
   .mcard .mi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.2,.75,.25,1.05);will-change:transform;}
   .mcard.flipped .mi{transform:rotateY(180deg);}
@@ -337,7 +337,13 @@
   .sch-board{width:100%;display:grid;grid-template-columns:repeat(var(--sn,5),1fr);gap:1.6vw;--btfw22-gap:clamp(6px,1.6vw,10px);gap:clamp(6px,1.6vw,10px);background:#EAE3F6;border-radius:20px;padding:1.6vw;--btfw23-padding:clamp(6px,1.6vw,10px);padding:clamp(6px,1.6vw,10px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
   .stile{aspect-ratio:1;border:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:4.6vw;--btfw24-font-size:clamp(15px,4.6vw,30px);font-size:clamp(15px,4.6vw,30px);color:#fff;background:#fff;box-shadow:inset 0 -3px rgba(0,0,0,.06),0 3px 8px rgba(90,70,140,.12);cursor:pointer;transition:transform .08s,opacity .2s,background .2s;}
   .stile:active{transform:scale(.95);}
-  .stile.done{opacity:.42;transform:scale(.95);filter:grayscale(.25) saturate(.6);}
+  .stile.tap{animation:schTap .28s cubic-bezier(.3,.8,.3,1);}
+  @keyframes schTap{
+    0%{transform:scale(1);box-shadow:inset 0 0 0 0 rgba(255,255,255,.95),0 3px 8px rgba(90,70,140,.12)}
+    38%{transform:scale(.88);box-shadow:inset 0 0 0 4px rgba(255,255,255,.95),0 0 0 9px rgba(255,255,255,.30)}
+    100%{transform:scale(1);box-shadow:inset 0 0 0 0 rgba(255,255,255,0),0 3px 8px rgba(90,70,140,.12)}
+  }
+  .stile.done{opacity:.62;transform:scale(.94);filter:saturate(.85);box-shadow:inset 0 0 0 2px rgba(255,255,255,.85),inset 0 -2px rgba(0,0,0,.05);}
   .stile.wrong{animation:schShake .3s;}
   @keyframes schShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .sch-mini{width:56vw;--btfw25-width:min(56vw,240px);width:min(56vw,240px);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#EAE3F6;border-radius:16px;padding:10px;}
@@ -361,10 +367,13 @@
   .fl-mini{width:70vw;--btfw37-width:min(70vw,300px);width:min(70vw,300px);min-height:96px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:#fff;border-radius:18px;box-shadow:0 8px 20px rgba(90,70,140,.14);font-weight:900;letter-spacing:0;font-size:5vw;--btfw38-font-size:clamp(18px,5vw,30px);font-size:clamp(18px,5vw,30px);color:#2A2440;padding:10px;}
   .mg-board-wrap{width:92vw;--btfw39-width:min(92vw,54vh,500px);width:min(92vw,54vh,500px);}
   .mg-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:1.6vw;--btfw40-gap:clamp(6px,1.6vw,10px);gap:clamp(6px,1.6vw,10px);background:#EAE3F6;border-radius:20px;padding:2vw;--btfw41-padding:clamp(8px,2vw,12px);padding:clamp(8px,2vw,12px);box-shadow:0 16px 40px rgba(90,70,140,.16);}
-  .mg-cell{border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;background:#DED6F0;color:transparent;font-size:6vw;--btfw42-font-size:clamp(18px,6vw,40px);font-size:clamp(18px,6vw,40px);transition:background .12s;}
+  .mg-cell{border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;background:#EBE5F8;color:transparent;font-size:6vw;--btfw42-font-size:clamp(18px,6vw,40px);font-size:clamp(18px,6vw,40px);transition:background .12s;}
   .mg-cell.on{box-shadow:inset 0 -3px rgba(0,0,0,.10),0 3px 8px rgba(90,70,140,.14);}
   .mg-cell.pop{animation:mgPop .16s ease;}
   @keyframes mgPop{0%{transform:scale(.6)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+  /* 判错时画面抖一下（跟震动一起给反馈，参考消除类/答题类同类游戏） */
+  @keyframes scrShake{0%,100%{transform:translate3d(0,0,0)}14%{transform:translate3d(-7px,0,0)}28%{transform:translate3d(6px,0,0)}42%{transform:translate3d(-5px,0,0)}58%{transform:translate3d(4px,0,0)}74%{transform:translate3d(-2px,0,0)}}
+  .shake{animation:scrShake .34s cubic-bezier(.36,.07,.19,.97);}
   .mg-keys{display:flex;gap:10px;justify-content:center;}
   .mg-key{width:56px;height:44px;border:none;border-radius:12px;background:#fff;box-shadow:0 6px 14px rgba(90,70,140,.14);font-size:20px;font-weight:900;color:#6E4FD0;cursor:pointer;}
   .mg-key:active{transform:scale(.94);}
@@ -2140,6 +2149,35 @@ function inkOn(hex){
   var L=0.2126*lin(r)+0.7152*lin(g)+0.0722*lin(b);
   return L>0.2325 ? '#2E2350' : '#fff';
 }
+/* ===== 方块配色：一套管所有方块类游戏（滑块归位 / 舒尔特 / 快闪 / 2048） =====
+   4 组低饱和方案，切换只改 BT_PAL.set('A'|'B'|'C'|'D')。文字色跟着方案走，
+   不再出现「一块黑字一块白字」的割裂。 */
+var BT_PAL=(function(){
+  var sets={
+    A:{name:'马卡龙',ink:'#3B2E5A',cols:['#FFD3E0','#CFEFE6','#FFEFC0','#D5E3FF','#E6DAFF','#FFE0CC','#DDF3D6','#FFDCF0','#D3EEF6']},
+    B:{name:'莫兰迪',ink:'#4A4152',cols:['#EBD6D6','#D8E4DC','#F0E4CB','#D7DEEA','#E0D8E8','#EBDDCF','#DCE7D5','#EFDAE3','#D6E4E8']},
+    C:{name:'果冻',ink:'#2E2350',cols:['#FF9FBB','#7FE0CC','#FFD86B','#9CB9FF','#BFA2F2','#FFB98A','#A8E6A0','#FFA8D8','#8FE0F0']},
+    D:{name:'雾蓝紫',ink:'#3A3060',cols:['#E4DDF7','#D8E6F5','#F2DDE8','#DCEAE3','#F7E6D6','#E9E2FA','#DDEBF7','#F3E3EC','#E1EFE9']}
+  };
+  var key='A';
+  try{ var sv=localStorage.getItem('bt_pal'); if(sv&&sets[sv]) key=sv; }catch(e){}
+  function set(k){ if(!sets[k]) return; key=k; try{ localStorage.setItem('bt_pal',k); }catch(e){} }
+  return {
+    sets:sets,
+    key:function(){ return key; },
+    set:set,
+    cur:function(){ return sets[key]||sets.A; },
+    col:function(i){ var c=this.cur().cols; return c[((i%c.length)+c.length)%c.length]; },
+    ink:function(){ return this.cur().ink; }
+  };
+})();
+/* 2048 的高阶块：512/1024/2048 用品牌紫，其它走当前方案的色阶 */
+function mgPal(v){
+  if(v>=2048) return {bg:'#6D28D9',fg:'#fff'};
+  if(v>=1024) return {bg:'#8A46DE',fg:'#fff'};
+  if(v>=512)  return {bg:'#9B5DE5',fg:'#fff'};
+  return {bg:BT_PAL.col(Math.round(Math.log(v)/Math.LN2)-1),fg:BT_PAL.ink()};
+}
 function pad2(n){ return n<10 ? '0'+n : ''+n; }
 function fmtTime(s){ s=Math.max(0,s|0); return pad2((s/60)|0)+':'+pad2(s%60); }
 /* ===== 暂停：停表 + 全屏遮罩 + 恢复 =====
@@ -2340,8 +2378,7 @@ function renderBoard(){
     else {
       cell.className='cell tile';
       cell.textContent=String(v);
-      var bgT=PALETTE[(v-1)%PALETTE.length];
-      cell.style.background=bgT; cell.style.color=inkOn(bgT);
+      cell.style.background=BT_PAL.col(v-1); cell.style.color=BT_PAL.ink();
       (function(idx){ cell.addEventListener('click', function(){ tryMove(idx); }); })(i);
     }
     board.appendChild(cell);
@@ -2483,7 +2520,7 @@ var SFX=(function(){
     },
     tap:function(){ if(Date.now()-lastJudge<160) return; tone(540,.05,'sine',.045); },
     ok:function(){ lastJudge=Date.now(); tone(700,.07,'sine',.055); tone(1040,.10,'sine',.05,.06); },
-    bad:function(){ lastJudge=Date.now(); tone(200,.13,'square',.045); },
+    bad:function(){ lastJudge=Date.now(); tone(200,.13,'square',.045); try{ shakeScreen(); }catch(e){} },
     /* 统一判定出口：对=上扬双音，错=低沉单音 + 震动 + 顶部浮层 */
     judge:function(ok){
       if(ok) this.ok();
@@ -2517,6 +2554,15 @@ var HAPTIC=(function(){
   return api;
 })();
 
+/* 判错抖动：抖当前屏的 .wrap（不能抖 .screen，它带着入场动画，会被重启） */
+function shakeScreen(){
+  try{
+    var el=document.querySelector('.screen.active .wrap')||document.querySelector('.screen.active');
+    if(!el||el.__shake) return;
+    el.__shake=1; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    setTimeout(function(){ el.classList.remove('shake'); el.__shake=0; },380);
+  }catch(e){}
+}
 /* ===== 判定浮层：答对/答错从顶部弹出，不挡题干与选项 ===== */
 var JUDGE=(function(){
   var box=null, timer=null;
@@ -3289,31 +3335,41 @@ var SHARE=(function(){
 /* ===== 成就：10 个，本地解锁，解锁时飘条 ===== */
 var ACH=(function(){
   var K='bt_ach', KS='bt_ach_s';
-  var IDS=['first','p10','p100','all16','combo10','week','iron','perfect','pb5','pk'];
+  var IDS=['first','p10','p100','all16','combo10','week','iron','perfect','pb5','pk',
+           'streak3','plays50','combo25','perfect5','pb10','iron3','speed60','night','early','score1k'];
   var NAMES={
-    'zh-Hans':['初次通关','十局老兵','百炼成钢','全能选手','连击达人','七日不辍','铁人完赛','分毫不差','自我超越','应战者'],
-    'zh-Hant':['初次通關','十局老兵','百鍊成鋼','全能選手','連擊達人','七日不輟','鐵人完賽','分毫不差','自我超越','應戰者'],
-    'en':['First Clear','Ten Runs','Century Club','All-Rounder','Combo Master','Seven Days','Iron Finisher','Flawless','Self-Beat','Challenger'],
-    'ja':['初クリア','10回達成','100回達成','オールラウンダー','コンボ名人','7日連続','アイアン完走','パーフェクト','自己超え','挑戦者']
+    'zh-Hans':['初次通关','十局老兵','百炼成钢','全能选手','连击达人','七日不辍','铁人完赛','分毫不差','自我超越','应战者',
+               '三日不断','五十局','连击高手','五连满分','十破纪录','铁人常客','一分钟内','夜猫子','早鸟','千分达成'],
+    'zh-Hant':['初次通關','十局老兵','百鍊成鋼','全能選手','連擊達人','七日不輟','鐵人完賽','分毫不差','自我超越','應戰者',
+               '三日不斷','五十局','連擊高手','五連滿分','十破紀錄','鐵人常客','一分鐘內','夜貓子','早鳥','千分達成'],
+    'en':['First Clear','Ten Runs','Century Club','All-Rounder','Combo Master','Seven Days','Iron Finisher','Flawless','Self-Beat','Challenger',
+          'Three in a Row','Fifty Runs','Combo 25','Five Perfect','Ten Records','Iron Regular','Under a Minute','Night Owl','Early Bird','One Thousand'],
+    'ja':['初クリア','10回達成','100回達成','オールラウンダー','コンボ名人','7日連続','アイアン完走','パーフェクト','自己超え','挑戦者',
+          '3日連続','50回達成','25コンボ','5回全問正解','10回更新','アイアン常連','1分以内','夜型','早起き','1000点']
   };
   var DESC={
-    'zh-Hans':['完成任意一局','累计完成 10 局','累计完成 100 局','16 款玩法都玩过','单局最高连击达到 10','连续打卡 7 天','完成一次组合挑战','单局全对（不少于 10 题）','刷新个人最佳 5 次','完成一次同题对战'],
-    'zh-Hant':['完成任意一局','累計完成 10 局','累計完成 100 局','16 款玩法都玩過','單局最高連擊達到 10','連續打卡 7 天','完成一次組合挑戰','單局全對（不少於 10 題）','刷新個人最佳 5 次','完成一次同題對戰'],
-    'en':['Finish any run','Finish 10 runs','Finish 100 runs','Play all 16 games','Reach a 10x combo','7-day streak','Finish a combo challenge','A perfect run (10+ questions)','Beat your best 5 times','Finish a same-seed duel'],
-    'ja':['1回クリア','累計10回クリア','累計100回クリア','16種すべてプレイ','10コンボ達成','7日連続','複合チャレンジ完走','全問正解（10問以上）','自己ベスト更新5回','同シード対戦を完了']
+    'zh-Hans':['完成任意一局','累计完成 10 局','累计完成 100 局','16 款玩法都玩过','单局最高连击达到 10','连续打卡 7 天','完成一次组合挑战','单局全对（不少于 10 题）','刷新个人最佳 5 次','完成一次同题对战',
+               '连续打卡 3 天','累计完成 50 局','单局最高连击达到 25','单局全对累计 5 次','刷新个人最佳 10 次','完成 3 次组合挑战','单局 60 秒内完成','22 点后完成一局','7 点前完成一局','数字合成单局 1000 分'],
+    'zh-Hant':['完成任意一局','累計完成 10 局','累計完成 100 局','16 款玩法都玩過','單局最高連擊達到 10','連續打卡 7 天','完成一次組合挑戰','單局全對（不少於 10 題）','刷新個人最佳 5 次','完成一次同題對戰',
+               '連續打卡 3 天','累計完成 50 局','單局最高連擊達到 25','單局全對累計 5 次','刷新個人最佳 10 次','完成 3 次組合挑戰','單局 60 秒內完成','22 點後完成一局','7 點前完成一局','數字合成單局 1000 分'],
+    'en':['Finish any run','Finish 10 runs','Finish 100 runs','Play all 16 games','Reach a 10x combo','7-day streak','Finish a combo challenge','A perfect run (10+ questions)','Beat your best 5 times','Finish a same-seed duel',
+          '3-day streak','Finish 50 runs','Reach a 25x combo','5 perfect runs in total','Beat your best 10 times','Finish 3 combo challenges','Finish a run under 60s','Finish a run after 10pm','Finish a run before 7am','Score 1000 in Merge'],
+    'ja':['1回クリア','累計10回クリア','累計100回クリア','16種すべてプレイ','10コンボ達成','7日連続','複合チャレンジ完走','全問正解（10問以上）','自己ベスト更新5回','同シード対戦を完了',
+          '3日連続','累計50回クリア','25コンボ達成','全問正解5回','自己ベスト更新10回','複合チャレンジ3回','60秒以内クリア','22時以降に1回','7時前に1回','マージで1000点']
   };
   var L={
-    'zh-Hans':{entry:'成就',title:'成就',of:'/ 10',close:'关闭',unlock:'成就解锁',records:'我的记录 →'},
-    'zh-Hant':{entry:'成就',title:'成就',of:'/ 10',close:'關閉',unlock:'成就解鎖',records:'我的記錄 →'},
-    'en':{entry:'Achievements',title:'Achievements',of:'/ 10',close:'Close',unlock:'Achievement unlocked',records:'My records →'},
-    'ja':{entry:'実績',title:'実績',of:'/ 10',close:'閉じる',unlock:'実績解除',records:'マイ記録 →'}
+    'zh-Hans':{entry:'成就',title:'成就',of:'/ 20',close:'关闭',unlock:'成就解锁',records:'我的记录 →'},
+    'zh-Hant':{entry:'成就',title:'成就',of:'/ 20',close:'關閉',unlock:'成就解鎖',records:'我的記錄 →'},
+    'en':{entry:'Achievements',title:'Achievements',of:'/ 20',close:'Close',unlock:'Achievement unlocked',records:'My records →'},
+    'ja':{entry:'実績',title:'実績',of:'/ 20',close:'閉じる',unlock:'実績解除',records:'マイ記録 →'}
   };
   function lg(){ return btLang(); }
   function lb(){ return L[lg()]||L['zh-Hans']; }
   function nm(){ return NAMES[lg()]||NAMES['zh-Hans']; }
   function ds(){ return DESC[lg()]||DESC['zh-Hans']; }
 
-  function defS(){ return {plays:0,games:{},combo:0,week:0,perfect:0,pb:0,iron:0,pk:0}; }
+  function defS(){ return {plays:0,games:{},combo:0,week:0,perfect:0,pb:0,iron:0,pk:0,
+                           night:0,early:0,speed:0,best:0}; }
   function readS(){
     try{
       var o=JSON.parse(localStorage.getItem(KS)||'null');
@@ -3367,6 +3423,16 @@ var ACH=(function(){
     if(s.perfect>=1) unlock('perfect');
     if(s.pb>=5) unlock('pb5');
     if(s.pk>=1) unlock('pk');
+    if((s.week||0)>=3) unlock('streak3');
+    if(s.plays>=50) unlock('plays50');
+    if((s.combo||0)>=25) unlock('combo25');
+    if((s.perfect||0)>=5) unlock('perfect5');
+    if((s.pb||0)>=10) unlock('pb10');
+    if((s.iron||0)>=3) unlock('iron3');
+    if((s.speed||0)>=1) unlock('speed60');
+    if((s.night||0)>=1) unlock('night');
+    if((s.early||0)>=1) unlock('early');
+    if((s.best||0)>=1000) unlock('score1k');
   }
   /* 每局结束由 PB.hit 调用 */
   function onGame(g,o,improved){
@@ -3377,6 +3443,11 @@ var ACH=(function(){
     var total=(o&&o.n)||0, corr=(o&&o.correct)||0;
     if(total>=10&&corr>=total) s.perfect++;
     if(improved) s.pb++;
+    var hh=new Date().getHours();
+    if(hh>=22||hh<5) s.night=(s.night||0)+1;
+    if(hh>=5&&hh<7)  s.early=(s.early||0)+1;
+    var tm=(o&&o.time)||0; if(tm>0&&tm<=60) s.speed=(s.speed||0)+1;
+    var sc=(o&&o.score)||0; if(sc>(s.best||0)) s.best=sc;
     saveS(s);
     try{ check(); }catch(e){}
   }
@@ -3392,7 +3463,11 @@ var ACH=(function(){
     for(k in s.games){ if(s.games[k]) n++; }
     var M={first:[s.plays,1], p10:[s.plays,10], p100:[s.plays,100], all16:[n,16],
            combo10:[s.combo||0,10], week:[s.week||0,7], iron:[s.iron||0,1],
-           perfect:[s.perfect||0,1], pb5:[s.pb||0,5], pk:[s.pk||0,1]};
+           perfect:[s.perfect||0,1], pb5:[s.pb||0,5], pk:[s.pk||0,1],
+           streak3:[s.week||0,3], plays50:[s.plays,50], combo25:[s.combo||0,25],
+           perfect5:[s.perfect||0,5], pb10:[s.pb||0,10], iron3:[s.iron||0,3],
+           speed60:[s.speed||0,1], night:[s.night||0,1], early:[s.early||0,1],
+           score1k:[s.best||0,1000]};
     var a=M[id]||[0,1];
     return {cur:Math.max(0,Math.min(a[0],a[1])), max:a[1]};
   }
@@ -4324,13 +4399,13 @@ function linkDrawPath(path){
   comet.style.strokeDasharray='46 9999'; comet.style.strokeDashoffset='46';
   svg.style.opacity='1'; svg.style.transition='';
   if(L.lineRaf){ cancelAnimationFrame(L.lineRaf); L.lineRaf=0; }
-  var start=0;                                          /* 彗星扫过：0-90ms 尾迹描出，0-150ms 光点跑到头 */
+  var start=0;                                          /* 彗星扫过：0-120ms 尾迹描出，0-260ms 光点跑到头（原来 150ms，玩家看不清） */
   function tick(ts){
     if(run!==L.run) return;
     if(!start) start=ts;
     var t=ts-start;
-    tail.style.strokeDashoffset=String(Math.round(len*(1-Math.min(1,t/90))*10)/10);
-    var pos=len*Math.min(1,t/150);
+    tail.style.strokeDashoffset=String(Math.round(len*(1-Math.min(1,t/120))*10)/10);
+    var pos=len*Math.min(1,t/260);
     comet.style.strokeDashoffset=String(Math.round((46-pos)*10)/10);
     try{
       var pt=(tail.getPointAtLength&&tail.getPointAtLength(pos));
@@ -4340,19 +4415,20 @@ function linkDrawPath(path){
         halo.setAttribute('cx',hx); halo.setAttribute('cy',hy);
       }
     }catch(e){}
-    if(t<170) L.lineRaf=requestAnimationFrame(tick); else L.lineRaf=0;
+    if(t<290) L.lineRaf=requestAnimationFrame(tick); else L.lineRaf=0;
   }
   L.lineRaf=requestAnimationFrame(tick);
   if(L.lineT1) clearTimeout(L.lineT1);
   if(L.lineT2) clearTimeout(L.lineT2);
   L.lineT1=setTimeout(function(){
     if(run!==L.run) return;
-    svg.style.transition='opacity .13s ease'; svg.style.opacity='0';
-  },150);
+    svg.style.transition='opacity .16s ease'; svg.style.opacity='0';
+  },265);
   L.lineT2=setTimeout(function(){
     if(run!==L.run) return;
+    if(L.lineRaf){ cancelAnimationFrame(L.lineRaf); L.lineRaf=0; }
     svg.innerHTML=''; svg.style.transition=''; svg.style.opacity='1';
-  },300);
+  },440);
 }
 function linkFindAny(){
   var groups={}, r, c, v;
@@ -4477,7 +4553,7 @@ function buildSchBoard(){
   var b=$('#schBoard'); b.innerHTML=''; b.style.setProperty('--sn',C.n); C.cellEls=[];
   C.grid.forEach(function(v,i){
     var el=document.createElement('button'); el.className='stile'; el.textContent=String(v);
-    var bgS=PALETTE[(v-1)%PALETTE.length]; el.style.background=bgS; el.style.color=inkOn(bgS);
+    el.style.background=BT_PAL.col(i); el.style.color=BT_PAL.ink();
     el.addEventListener('click', function(){ clickSch(i); });
     b.appendChild(el); C.cellEls.push(el);
   });
@@ -4492,7 +4568,9 @@ function clickSch(i){
   var el=C.cellEls[i];
   if(v===C.next){
     SFX.judge(true);
-    el.classList.add('done'); C.next++; updateSchHUD();
+    el.classList.add('tap');
+    (function(e){ setTimeout(function(){ e.classList.remove('tap'); e.classList.add('done'); },230); })(el);
+    C.next++; updateSchHUD();
     if(C.next>C.total) finishSch(); else saveSch();
   } else {
     SFX.judge(false);
@@ -4548,7 +4626,7 @@ function renderSchTut(i){
   schTutIdx=i; var t=SCH_TUT[i]; var mini=$('#schTutMini'); mini.innerHTML='';
   SCH_DEMO.forEach(function(v){
     var c=document.createElement('div'); c.className='sc'; c.textContent=String(v);
-    var bgSc=PALETTE[(v-1)%PALETTE.length]; c.style.background=bgSc; c.style.color=inkOn(bgSc);
+    c.style.background=BT_PAL.col(v-1); c.style.color=BT_PAL.ink();
     if(t.hl.indexOf(v)>=0) c.classList.add('hl');
     mini.appendChild(c);
   });
@@ -4600,7 +4678,7 @@ function flShowQuestion(){
   ironTouch();
   var lv=FL_LEVELS[F.q]; F.phase='show'; F.input='';
   $('#flLabel').textContent='第 '+(F.q+1)+'/8 题'; $('#flDiff').textContent='难度 '+lv.len+' 位';
-  $('#flStage').classList.remove('hide'); var _seq=F.seqs[F.q], _html=''; for(var _i=0;_i<_seq.length;_i++){ var _dg=+_seq[_i]; _html+='<span class="fl-digit" style="background:'+PALETTE[_dg%PALETTE.length]+';color:'+inkOn(PALETTE[_dg%PALETTE.length])+'">'+_seq[_i]+'</span>'; } $('#flStage').innerHTML=_html; flFit();
+  $('#flStage').classList.remove('hide'); var _seq=F.seqs[F.q], _html=''; for(var _i=0;_i<_seq.length;_i++){ var _dg=+_seq[_i]; _html+='<span class="fl-digit" style="background:'+BT_PAL.col(_dg)+';color:'+BT_PAL.ink()+'">'+_seq[_i]+'</span>'; } $('#flStage').innerHTML=_html; flFit();
   $('#flPrompt').textContent='记住这串数字…';
   renderFlInput(lv.len);
   clearTimeout(F.hideT);
@@ -4680,7 +4758,7 @@ var flTutIdx=0;
 function renderFlTut(i){
   flTutIdx=i; var t=FL_TUT[i];
   var mini=$('#flTutMini'); mini.innerHTML='';
-  for(var k=0;k<t.demo.length;k++){ var ch=t.demo[k]; if(ch>='0'&&ch<='9'){ var dg=+ch; var sp=document.createElement('span'); sp.className='fl-digit'; sp.style.background=PALETTE[dg%PALETTE.length]; sp.textContent=ch; mini.appendChild(sp); } else if(ch===' '||ch==='·'){ var gp=document.createElement('span'); gp.style.width='6px'; mini.appendChild(gp); } }
+  for(var k=0;k<t.demo.length;k++){ var ch=t.demo[k]; if(ch>='0'&&ch<='9'){ var dg=+ch; var sp=document.createElement('span'); sp.className='fl-digit'; sp.style.background=BT_PAL.col(dg); sp.style.color=BT_PAL.ink(); sp.textContent=ch; mini.appendChild(sp); } else if(ch===' '||ch==='·'){ var gp=document.createElement('span'); gp.style.width='6px'; mini.appendChild(gp); } }
   $('#flTutTitle').textContent=t.title; $('#flTutDesc').textContent=t.desc;
   var dots=$('#flTutDots'); dots.innerHTML='';
   for(var d=0;d<FL_TUT.length;d++){ var it=document.createElement('i'); if(d===i) it.className='on'; dots.appendChild(it); }
@@ -4699,10 +4777,10 @@ $('#flTutNext').addEventListener('click', function(){ if(flTutIdx<FL_TUT.length-
 /* ===== 数字合成 ===== */
 var MG_DIFFS={easy:{label:'简单',target:128,p4:0.10},medium:{label:'中等',target:512,p4:0.15},hard:{label:'困难',target:1024,p4:0.20}};
 var MG_COLORS={2:'#FF6B9D',4:'#4ECDC4',8:'#FFC93C',16:'#5B8DEF',32:'#9B5DE5',64:'#FF9F1C',128:'#F15BB5',256:'#00B4D8',512:'#43AA8B',1024:'#9B5DE5',2048:'#FF6B9D'};
-function mgColor(v){ return MG_COLORS[v]||'#4ECDC4'; }
+function mgColor(v){ return mgPal(v).bg; }
 /* 2048 的色块是亮黄/亮橙/亮青，白字压上去对比度只有 1.5~2.1:1（WCAG 要 4.5）。
    inkOn() 已经在别处用了，这里按底色亮度选墨色即可。 */
-function mgTextColor(v){ return inkOn(mgColor(v)); }
+function mgTextColor(v){ return mgPal(v).fg; }
 var D={n:4,board:[],score:0,diff:'easy',target:128,mode:'practice',seed:0,rng:null,pk:null,startAt:0,timer:null,elapsed:0,solved:false,over:false,pop:{},tx:0,ty:0};
 function mgSpawn(){ var empt=[]; for(var i=0;i<16;i++) if(D.board[i]===0) empt.push(i); if(!empt.length) return; var idx=empt[(D.rng()*empt.length)|0]; D.board[idx]=(D.rng()<(MG_DIFFS[D.diff].p4))?4:2; D.pop[idx]=1; }
 function mgStart(diff,mode,seed,pk){
@@ -4718,33 +4796,65 @@ function mgStart(diff,mode,seed,pk){
   if(mode==='practice') saveMg();
 }
 function renderMg(){
-  var b=$('#mgBoard'); b.innerHTML='';
+  var b=$('#mgBoard'); b.innerHTML=''; var cells=[];
   for(var i=0;i<16;i++){
     var v=D.board[i];
     var el=document.createElement('div'); el.className='mg-cell';
     if(v){ el.classList.add('on'); el.style.background=mgColor(v); el.style.color=mgTextColor(v); el.textContent=String(v); if(D.pop[i]) el.classList.add('pop'); }
-    b.appendChild(el);
+    b.appendChild(el); cells.push(el);
   }
+  /* 滑动动画：把每块从「上一个格子」的位置平移进来。
+     不用重排绝对定位，行数不变、DOM 不重建结构，老 WebView 也稳。 */
+  var sl=D.slide||{}; D.slide=null; var mov=[];
+  for(var k in sl){
+    var to=+k, f=sl[k].from;
+    if(!f||f[0]===to) continue;
+    var de=cells[to]; if(!de) continue;
+    var r1=cells[f[0]].getBoundingClientRect(), r2=de.getBoundingClientRect();
+    var dx=r1.left-r2.left, dy=r1.top-r2.top;
+    if(!dx&&!dy) continue;
+    de.classList.remove('pop');
+    de.style.transition='none'; de.style.transform='translate('+dx+'px,'+dy+'px)'; de.style.zIndex='3';
+    mov.push(de);
+    (function(el3,mg){
+      requestAnimationFrame(function(){
+        el3.style.transition='transform '+(mg?150:110)+'ms cubic-bezier(.22,.75,.25,1)';
+        el3.style.transform='translate(0,0)';
+        if(mg) setTimeout(function(){ el3.classList.add('pop'); },145);
+      });
+    })(de, !!sl[k].merge);
+  }
+  if(mov.length) setTimeout(function(){
+    for(var q=0;q<mov.length;q++){ mov[q].style.transition=''; mov[q].style.transform=''; mov[q].style.zIndex=''; }
+  },240);
 }
 function updateMgHUD(){ $('#mgScore').textContent=String(D.score); $('#mgTarget').textContent=String(D.target); ironTouch(); }
 function startMgTimer(base){ base=base||0; stopMgTimer(); D.startAt=Date.now()-base*1000; D.elapsed=base; $('#mgTimer').textContent=fmtTime(base); D.timer=setInterval(function(){ D.elapsed=Math.floor((Date.now()-D.startAt)/1000); $('#mgTimer').textContent=fmtTime(D.elapsed); },250); }
 function stopMgTimer(){ if(D.timer){ clearInterval(D.timer); D.timer=null; } }
 function mgMove(dir){
   if(D.solved||D.over) return;
-  var n=D.n, b=D.board.slice(), moved=false, gained=0;
+  var n=D.n, b=D.board.slice(), moved=false, gained=0, slide={};
   function line(dir,i){ var a=[]; for(var j=0;j<n;j++){ if(dir==='left') a.push(i*n+j); else if(dir==='right') a.push(i*n+(n-1-j)); else if(dir==='up') a.push(j*n+i); else a.push((n-1-j)*n+i); } return a; }
   for(var i=0;i<n;i++){
     var L=line(dir,i), vals=[], k;
-    for(k=0;k<L.length;k++){ var val=D.board[L[k]]; if(val) vals.push(val); }
+    for(k=0;k<L.length;k++){ var val=D.board[L[k]]; if(val) vals.push({v:val,from:L[k]}); }
     var out=[], j=0;
-    while(j<vals.length){ if(j+1<vals.length && vals[j]===vals[j+1]){ out.push(vals[j]*2); gained+=vals[j]*2; j+=2; } else { out.push(vals[j]); j++; } }
-    for(k=0;k<L.length;k++){ var nv=out[k]||0; if(D.board[L[k]]!==nv) moved=true; D.board[L[k]]=nv; }
+    while(j<vals.length){
+      if(j+1<vals.length && vals[j].v===vals[j+1].v){
+        out.push({v:vals[j].v*2, from:[vals[j].from,vals[j+1].from], merge:1}); gained+=vals[j].v*2; j+=2;
+      } else { out.push({v:vals[j].v, from:[vals[j].from], merge:0}); j++; }
+    }
+    for(k=0;k<L.length;k++){
+      var nv=out[k]?out[k].v:0;
+      if(D.board[L[k]]!==nv) moved=true;
+      D.board[L[k]]=nv;
+      if(out[k]) slide[L[k]]={from:out[k].from, merge:out[k].merge};
+    }
   }
   if(!moved) return;
   D.score+=gained;
   if(gained>0) SFX.ok();
-  D.pop={};
-  for(var idx=0;idx<16;idx++){ if(D.board[idx]!==b[idx] && D.board[idx]!==0) D.pop[idx]=1; }
+  D.pop={}; D.slide=slide;
   mgSpawn();
   renderMg(); updateMgHUD(); checkMg();
   if(!D.solved&&!D.over) saveMg();
@@ -6928,7 +7038,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.30';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.31';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7444,7 +7554,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.30'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.31'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；

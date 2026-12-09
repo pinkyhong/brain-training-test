@@ -48,8 +48,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     }
     function ratio(a,b){ const A=lum(a),B=lum(b); const hi=Math.max(A,B),lo=Math.min(A,B); return (hi+0.05)/(lo+0.05); }
     const out=[];
-    Object.keys(MG_COLORS).forEach(v=>{
-      const bg=MG_COLORS[v], fg=mgTextColor(+v);
+    /* 断言要跟着实际渲染取色走：mgColor/mgTextColor 才是画到屏幕上的颜色，
+       写死读 MG_COLORS 会在换配色后测到旧表。 */
+    [2,4,8,16,32,64,128,256,512,1024,2048].forEach(v=>{
+      const bg=mgColor(v), fg=mgTextColor(v);
       out.push({v, bg, fg, r:+ratio(bg,fg).toFixed(2)});
     });
     return out;
