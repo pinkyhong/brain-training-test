@@ -105,7 +105,7 @@
   .pause-box .pu-sub{font-size:12px;color:#9A96B0;font-weight:700;}
   .pause-box .pu-resume{border:none;border-radius:14px;padding:12px 30px;margin-top:6px;font-family:inherit;
     font-size:16px;font-weight:900;color:#fff;background:linear-gradient(135deg,#9B5DE5,#FF6B9D);cursor:pointer;}
-  .pause-box .pu-quit{border:none;border-radius:12px;padding:9px 18px;margin-top:2px;font-family:inherit;
+  .pause-box .pu-quit{border:none;border-radius:12px;padding:9px 18px;min-height:44px;margin-top:2px;font-family:inherit;
     font-size:12.5px;font-weight:800;color:#8A6BB8;background:#F3EEFB;cursor:pointer;}
   /* 准备层：3-2-1 盖住题面，动画结束才真正开局 */
   #readyOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:80;display:flex;align-items:center;justify-content:center;
@@ -280,7 +280,7 @@
   .win-card .wstats{display:flex;gap:20px;font-weight:800;color:var(--text);font-size:15px;}
   .codebox{width:100%;border:1px dashed #C9BFF0;border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#FAF8FF;color:#4A4066;word-break:break-all;}
   .win-btns{display:flex;gap:10px;width:100%;flex-wrap:wrap;}
-  .win-btns button{flex:1;min-width:120px;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;background:#F2EFF8;color:#5b4a86;}
+  .win-btns button{flex:1;min-width:120px;min-height:44px;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;background:#F2EFF8;color:#5b4a86;}
   .win-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
 
   .size-grid.three{grid-template-columns:repeat(3,1fr);}
@@ -547,6 +547,8 @@
   .d3-card.done{background:linear-gradient(135deg,#9B5DE5,#6E4FD0);box-shadow:0 10px 24px rgba(155,93,229,.30);}
   .daily-card .dc-left{min-width:0;flex:1 1 auto;overflow:hidden;}
   .daily-card .dc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  /* 三项连打卡把多个玩法名拼一起，右栏固定宽时英文/日文必被 ellipsis 吃掉；无条件放开换行 */
+  .d3-card .dc-name{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;word-break:keep-all;}
   .dc-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;margin-bottom:3px;white-space:nowrap;background:rgba(43,32,72,.34);border-radius:8px;padding:2px 7px;}
   .dc-name{display:block;font-size:17px;font-weight:800;line-height:1.2;}
   .daily-row .dc-name{font-size:13px;}
@@ -661,7 +663,7 @@
   .ach-bar{height:5px;border-radius:99px;background:#F2EFF8;overflow:hidden;margin-top:5px;}
   .ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9B5DE5,#FF6B9D);}
   .ach-p{font-size:10px;font-weight:800;color:#8B87A0;margin-top:3px;}
-  .ach-close{border:0;font-family:inherit;font-weight:800;font-size:13px;padding:10px;border-radius:13px;
+  .ach-close{border:0;font-family:inherit;font-weight:800;font-size:13px;padding:10px;min-height:44px;border-radius:13px;
     background:#EFEAF9;color:#6E4FD0;cursor:pointer;}
   .ach-records{width:100%;border:0;font-family:inherit;font-weight:800;font-size:14px;padding:12px;border-radius:13px;
     background:linear-gradient(135deg,#9B5DE5,#6E4FD0);color:#fff;cursor:pointer;margin-top:8px;}
@@ -6650,7 +6652,7 @@ function ngTutRender(i){
     else mini.innerHTML='<div style="font-size:20px;font-weight:900;color:#5B3FA6">'+t.demo+'</div>';
   }
   else if(NG.key==='reverse'){ mini.innerHTML='<div class="ng-seq" style="justify-content:center"><span class="ng-chip">5</span><span class="ng-chip">2</span><span class="ng-chip">8</span><span class="ng-op">→</span><span class="ng-chip q">8</span><span class="ng-chip q">2</span><span class="ng-chip q">5</span></div>'; }
-  else if(NG.key==='memo'){ mini.innerHTML='<div class="ng-memo" style="width:170px;grid-template-columns:repeat(3,1fr)"><div class="mc">'+ngSymSVG('#FF5E7E','heart')+'</div><div class="mc back gold"><span class="mcq">?</span></div><div class="mc">'+ngSymSVG('#4D9BF5','circle')+'</div><div class="mc">'+ngSymSVG('#3FCB7A','triangle')+'</div><div class="mc">'+ngSymSVG('#FFD23F','star')+'</div><div class="mc">'+ngSymSVG('#A76BE8','diamond')+'</div></div>'; }
+  else if(NG.key==='memo'){ mini.innerHTML='<div class="ng-memo" style="width:170px;grid-template-columns:repeat(3,minmax(0,1fr))"><div class="mc">'+ngSymSVG('#FF5E7E','heart')+'</div><div class="mc back gold"><span class="mcq">?</span></div><div class="mc">'+ngSymSVG('#4D9BF5','circle')+'</div><div class="mc">'+ngSymSVG('#3FCB7A','triangle')+'</div><div class="mc">'+ngSymSVG('#FFD23F','star')+'</div><div class="mc">'+ngSymSVG('#A76BE8','diamond')+'</div></div>'; }
   else if(NG.key==='view'){ mini.innerHTML='<div class="ng-cube" style="width:130px">'+ngCubeSVG({gw:2,gh:2,hs:[1,2,1,0]})+'</div>'; }
   else if(NG.key==='balance'){ mini.innerHTML='<div style="width:180px">'+ngBalanceSVG({l:[0],r:[1],tilt:1},[['#FF5E7E','heart'],['#4D7CFE','circle']])+'</div>'; }
   else if(t.demo==='{{RABBIT_CARROT}}'){
@@ -7066,7 +7068,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.34';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.35';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7582,7 +7584,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只放在 Cloudflare Pages（国内最快），失败退回 GitHub Pages / Gitee。
    APK 下载同样走 Cloudflare Pages 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.34'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.35'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
