@@ -22,7 +22,8 @@
 - **README 更新**：11 → 16 款玩法（补全数立方体 / 倒序复述 / 翻牌记忆 / 视角转换 / 重量天平），补测试站链接、四语言、准备层、存档 / 记录、无障碍、v1.2.38；删掉已作废的 Gitee 热更新链路与「2026-12-05 新增 4 个游戏」等过期时间点；「在线试玩」改为「生产站 + 测试站」。两个 GitHub 仓库共用同一份（测试仓由 `deploy_test.sh` 同步）。
 - **隐私清理**：`HANDOFF.md` / `HOT_UPDATE.md` / `docs/项目资产清单.md` 里的 `<HOME>/codearts/...` 换成 `<项目目录>/`；用户追加勾选后，两份「历史快照」文档（`docs/交接记录.md`、`docs/QA-第三轮bug复查-20261210.md`）里的 `<HOME>/WorkBuddy/...` 与 `<HOME>/Downloads/...` 也换成 `<评审工作区>/`、`<当前工作区>/`、`<交接包>/`。`keepalive.sh` 与 `icon-styles/patch_fruits_back.py` 里的绝对路径是脚本运行必需，保留。
 - **隐私核查结论**：两个站（生产 / 测试 GitHub Pages）与两个 GitHub 仓库主页的公开内容里**没有真实姓名 / 邮箱 / 电话 / 住址**。`.wrangler/cache/wrangler-account.json` 含 Cloudflare 登录邮箱，但已 `.gitignore`、未进 git 树、两仓库 raw 404、CF 部署白名单不含 `.wrangler`（CF 上该路径 200 是 SPA fallback 返回 `index.html`）。GitHub 账号名 `pinkyhong`、MIT 版权署名、反馈 issues 链接、Supabase publishable key 均属公开标识 / 设计上公开的凭据，保留。
-- **未做**：9 处清单外的其它小字、C 组配色、itch 包重打、APK 热更新 Gitee 链路全清、生产 / CF 发布；两个仓库 About 一句话简介待用户提供 PAT 后用 GitHub API 更新（本机无 gh CLI / 无凭据，SSH 改不了元数据）。
+- **未做**：9 处清单外的其它小字、C 组配色、itch 包重打、APK 热更新 Gitee 链路全清、生产 / CF 发布。
+- **事后补充（2026-12-10，本条历史快照之后）**：两个仓库 About 一句话简介已由维护者在 GitHub 网页端更新完成 —— 生产仓改为 16 款口径、测试仓补测试环境说明与 Website，两处末尾 `/` 均已补齐；未采用 PAT / `gh` CLI / API 方案，最终由浏览器页面标题与编辑表单复核生效。公开文案仅含账号名 `pinkyhong` 与公开站点地址，无中文真实姓名。原「待用户提供 PAT 后用 GitHub API 更新」说明作废。
 - **验证**：JS 语法 8/8；`npm run all` 全绿；对比度定向 11/11（含 `.wr-a`）；`r3c-a11y` FAIL **7 → 2**（仅剩 `.pu-resume`、`.win-btns button` 两条渐变按钮误报）；i18n 残留中文 0、sweep / 居中 / 竖屏 228 组全过。
 
 ## 未发布 · 准备层扩到 4 个入口 + 版本清单清理（v1.2.37）
