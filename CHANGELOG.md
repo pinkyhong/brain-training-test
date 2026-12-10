@@ -3,6 +3,25 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 第三轮 bug 复查修复（v1.2.36）
+
+按 `bug复查-2026-12-10.md` 只修 bug：改代码 → 本地全量验证 → 提交到本地，**不推任何远端、不上架、不做产品决策**。
+
+- **P1-1 连连看挑战码空白盘**：难度串 `6X4` 被 `charAt(1)` 取到 `X` → `rows=NaN`、空盘且零报错。新增 `linkDim()` 按 `X/x` 拆行列并做有限性/范围校验，`diffLabel()` 与 `launch()` 共用；实测 `6X4`/`8X6` 盘面恢复正常。
+- **P1-2 准备层状态机**：`btReady()` 重写为 `BT_READY`（token + 时间戳倒计时 + 发起屏校验）。倒计时期间返回/切页不再被旧回调拽回对局；连点忽略而非二次开局；点遮罩/Escape 可取消；键盘不再盲输；切语言文案跟随。`show()` / `DAILY.cancel()` 接入取消。
+- **P1-3 准备层入口覆盖**：属产品决策，按「其他问我再决定」未改动（仍只接今日一题 3 款）。
+- **P1-4 暂停退出清理**：新增 `PAUSE.clearPending()` / `leave()`，`show()` 改用 `leave()`，不再在切屏前 `resume()`；`quit()` 清当前存档并用 `BT_NO_SAVE` 阻止 `show('hub')` 写档。修复旧局 `stepFn` 跳过新局第 1 题、假「不计成绩」留下可继续存档、暂停中开新局的孤儿计时器。`PLAY_SAVE_IDS` 补 `sdplay`。
+- **P1-5 innerHTML 注入面**：新增 `btEsc()` / `btDayShort()`；错题回顾与训练卡日期/评级全部转义，日期由 `slice(5)` 的 `204` 改为 `MM-DD`。
+- **P1-6 itch 单机包落后**：重跑 `deploy_itch.sh --keep`，包内版本与工程一致（仅本地重打包，未上架）。
+- **N10/N11/N15 部分修收尾**：日文数独教学兼容全角 `〜` 分隔符；`saveProgress` 带 `tabId` + 时间戳拒绝旧标签回写、清档写 `cleared` 墓碑、`storage` 监听刷新续玩入口；铁人中途「第 N 项完成」弹窗补 `{noShare:true}`。
+- **P2-1/P2-2 记录页**：`readHist()` 按日期排序并剔除非法 `day`；训练卡天数按去重日期且限 7 格；新增 `cleanHist()` 按 `at` 排序并过滤非有限/负值（趋势箭头不再算反、负值不再报 `↑62%`）；`fmtTime` 加显式守卫。
+- **P2-3 错题回顾内容**：答案统一为纯文本（图形题退回「第 N 个选项」，不再把整段 `<svg>` 塞成 20px 小图），题干改为实际题面；快闪补错题回顾。
+- **P2-4/P2-5 结算卡**：入场 280ms 动画期间按钮禁点 + 每个按钮一次性响应；矮屏（`max-height:640px`）`.win-btns` sticky，320×568 / 740×360 首屏可见操作按钮。
+- **P2-6/P2-7 多语言**：5 处分享/挑战链路硬编码中文收进 `btTr()`/词表；日文训练卡 `training`/`卡` 混排、`题号→第` 误译、品牌名 `キャンプ/道場` 统一为 `道場`。
+- **P2-8 无障碍**：`chOv` Escape 关闭、暂停层 Tab 放行、准备层键盘拦截、结算卡 Tab 焦点陷阱；新增浮层补 `role="dialog"`/`aria-modal`/`aria-label`（随语言刷新）。对比度配色属设计取舍，未改动。
+- **未改**：P2-9 老按钮高度（报告注明非本版新增，别重复修）；P2-10 归入 P1-2。
+- **回归**：`smoke`/`iron`/`pk` 全绿、16 款启动零控制台报错；`portrait_sweep` 228/228、`memo_grid` 30/30、`link_line` 18/18、`centering_check`、`newgames_safe`、`i18n_check`、`lang_switch`、`win_share`、`ux8`、`retain`、`report_fixes`、`m10_fixes`、`sweep` 通过；第三轮 QA 脚本（ready/ready-extra/pause-state/stepfn/iron-clean/records/code/link/toast/i18n/a11y/save）复核通过；另 21 项定向验证全通过。`sweep.js` 的 HUB 告警为可滚动长列表既有误报，与 v1.2.35 基线完全一致（11 处），`portrait_sweep` 已修正该判断。
+
 ## 未发布 · 竖屏适配修复（v1.2.35）
 
 - 背景：12 档视口（手机 320–430 / 平板 600–1024 竖屏）× 19 界面全扫描 + 3 个独立 agent 交叉排查。
