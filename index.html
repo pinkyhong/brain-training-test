@@ -7430,13 +7430,14 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.38';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.39';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
     ov.querySelector('#abBody').innerHTML=
       '<div class="ab-row"><span>'+T.games+'</span><b>16</b></div>'
       +'<div class="ab-row"><span>'+T.ver+'</span><b>'+ver+'</b></div>'
+      +'<div class="ab-row"><span>'+T.auth+'</span><b>pinkyhong</b></div>'
       +'<p style="font-size:12px;color:#8B87A0;line-height:1.6;margin:8px 0 0">'+T.note+'</p>';
     ov.classList.add('on');
   }
@@ -7946,7 +7947,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.38'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.39'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
