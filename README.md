@@ -19,7 +19,7 @@
 - 16 款均支持单机练习中途自动保存（对局页另有 💾 手动保存），首页「继续上一局」可恢复
 - 所有入口开局统一 3-2-1 准备层；准备等待不计入成绩，主动取消不写档
 - 桌面 / 手机 / 平板竖横屏自适应；含 44px 触控目标、焦点样式与屏幕阅读器标签，辅助小字对比度达 WCAG AA
-- 网页版 **v1.2.39**；在线功能依赖 `supabase.js` 与网络；APK 为 Android WebView 壳，资源走 Cloudflare Pages / GitHub Pages 下发（见 `HOT_UPDATE.md`）
+- 网页版 **v1.2.40**；在线功能依赖 `supabase.js` 与网络；APK 为 Android WebView 壳，资源走 Cloudflare Pages / GitHub Pages 下发（见 `HOT_UPDATE.md`）
 
 ## 参与开发
 
