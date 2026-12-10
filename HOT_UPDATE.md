@@ -76,7 +76,7 @@
 ## 以后怎么更新
 
 ```bash
-cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/brain-training
+cd <项目目录>/brain-training
 # 改 index.html / 图标 / supabase.js ...
 
 git add -A
@@ -144,7 +144,7 @@ CLOUDFLARE_API_TOKEN=xxxxx ./deploy_cf.sh
 ## 打包命令
 
 ```bash
-cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/android-apk-build
+cd <项目目录>/android-apk-build
 ./build_bt.sh
 # 输出：dist_bt/多巴胺脑力锻炼营.apk
 ```

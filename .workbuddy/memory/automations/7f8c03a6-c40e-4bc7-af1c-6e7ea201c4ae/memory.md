@@ -3,7 +3,7 @@
 ## 2026-12-06
 - 任务：运行 keepalive.sh，调用 RPC bt_track_visit 产生真实数据库写入。
 - 环境限制：本次会话无 shell/终端执行工具（Bash 不可用），子代理同样无 shell，脚本未能由本会话直接运行。
-- 核实结果：读取 /Users/pinkyhong/codearts/2026-12-02-11-02-20/keepalive.log，发现当日 15:15:32 已有成功记录 —— `rpc http=200 resp=[{"today_count":115,"total_count":193}]`、`RESULT PASS`。判定保活目标已达成，未修改任何代码或文档。
+- 核实结果：读取 <项目目录>/keepalive.log，发现当日 15:15:32 已有成功记录 —— `rpc http=200 resp=[{"today_count":115,"total_count":193}]`、`RESULT PASS`。判定保活目标已达成，未修改任何代码或文档。
 - 用户追加需求：询问能否改为云端定时任务（本机不开机也能保活）。已核查 Supabase 暂停规则与 GitHub 60 天禁 Cron 限制，选定 GitHub Actions 方案。
 - 已新建 `.github/workflows/keepalive.yml`：每天 UTC 03:17 调 RPC bt_track_visit，3 次重试，含 workflow_dispatch 手动触发。仅本地创建，未 commit/push（遵守不直推 master 红线）。
 - 后续注意：需走 PR 合并到 master 后 Cron 才生效；生效后可将本自动化任务停用，避免重复写入统计。

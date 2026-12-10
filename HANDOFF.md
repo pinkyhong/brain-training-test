@@ -16,7 +16,7 @@
 
 ```bash
 # 项目目录
-cd /Users/pinkyhong/codearts/2026-12-02-11-02-20/brain-training
+cd <项目目录>/brain-training
 
 # 本地预览（不要用 file://，Supabase 和 PWA 需要 http）
 python3 -m http.server 8080
@@ -24,7 +24,7 @@ python3 -m http.server 8080
 
 # 语法自检：本机没有 node，直接浏览器打开看 Console 是否有 SyntaxError
 # 或用 macOS 自带 JXA 编译内联脚本（把绝对路径换成实际路径）：
-osascript -l JavaScript -e 'ObjC.import("Foundation");var p="/Users/pinkyhong/codearts/2026-12-02-11-02-20/brain-training/index.html";var h=ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(p,$.NSUTF8StringEncoding,null));var r=/<script>([\s\S]*?)<\/script>/g,m,i=0;while((m=r.exec(h))!==null){i++;new Function(m[1]);}console.log("JS OK "+i)'
+osascript -l JavaScript -e 'ObjC.import("Foundation");var p="<项目目录>/brain-training/index.html";var h=ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(p,$.NSUTF8StringEncoding,null));var r=/<script>([\s\S]*?)<\/script>/g,m,i=0;while((m=r.exec(h))!==null){i++;new Function(m[1]);}console.log("JS OK "+i)'
 ```
 
 线上地址：
@@ -64,7 +64,7 @@ git remote -v
 | `NEXT_TASKS.md` | 待办清单与验收标准 | 新增 |
 | `HOT_UPDATE.md` | APK 在线热更新说明（1.1.6 起；1.1.4 为旧壳） | 新增 |
 
-项目外层（`/Users/pinkyhong/codearts/2026-12-02-11-02-20/`）还有：
+项目外层（`<项目目录>/`）还有：
 
 - `多巴胺脑力锻炼营.apk`：已打包的 Android WebView 壳（`android-apk-build/` 生成）。
 - `android-apk-build/`：APK 构建脚本与暂存目录（`build_bt.sh`、`.stage_bt/`、`dist_bt/`）。

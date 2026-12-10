@@ -3,6 +3,18 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · B 组配色落地 + 仓库简介更新（v1.2.38）
+
+按用户批复「选 B，落地 B 组」。本轮改动**先推测试站验证**（用户勾选）；生产 / Cloudflare Pages 仍停在 v1.2.37，等确认 OK 再推。
+
+- **B 组「中性石板灰紫」落地**：9 处小字对比度 + 紫色渐变卡亮端共 10 个色值，从改后 CSS 实测最低 **4.96**（`.rc-avg b.down`），全部 ≥ WCAG AA 4.5。改色点：`.rd-lab` / `.rc-diff` / `.rc-avg` / `.pu-sub` → `#6B6478`；`.rc-avg b.up` → `#237A48`、`.down` → `#C3415C`；`.pu-quit` → `#5B3FA8`；`.win-review b` / `.wr-more` → `#5B5470`；`.rec-summary` 渐变亮端 → `#8A4BD0`（同源阴影色同步）。清单外其它规则仍用 `#9A96B0` 等旧色值，按方案不扩展改动。
+- **补充纳入**（用户勾选）：`.wr-a`（错题卡答对数 `#22894F`，实测 4.04 不达标）一并改为 `#237A48`（4.87）。至此检测出的小字对比度**全部 ≥4.5**，`r3c-a11y` 只剩两条渐变按钮的脚本误报。
+- **README 更新**：11 → 16 款玩法（补全数立方体 / 倒序复述 / 翻牌记忆 / 视角转换 / 重量天平），补测试站链接、四语言、准备层、存档 / 记录、无障碍、v1.2.38；删掉已作废的 Gitee 热更新链路与「2026-12-05 新增 4 个游戏」等过期时间点；「在线试玩」改为「生产站 + 测试站」。两个 GitHub 仓库共用同一份（测试仓由 `deploy_test.sh` 同步）。
+- **隐私清理**：`HANDOFF.md` / `HOT_UPDATE.md` / `docs/项目资产清单.md` 里的 `<HOME>/codearts/...` 换成 `<项目目录>/`；用户追加勾选后，两份「历史快照」文档（`docs/交接记录.md`、`docs/QA-第三轮bug复查-20261210.md`）里的 `<HOME>/WorkBuddy/...` 与 `<HOME>/Downloads/...` 也换成 `<评审工作区>/`、`<当前工作区>/`、`<交接包>/`。`keepalive.sh` 与 `icon-styles/patch_fruits_back.py` 里的绝对路径是脚本运行必需，保留。
+- **隐私核查结论**：两个站（生产 / 测试 GitHub Pages）与两个 GitHub 仓库主页的公开内容里**没有真实姓名 / 邮箱 / 电话 / 住址**。`.wrangler/cache/wrangler-account.json` 含 Cloudflare 登录邮箱，但已 `.gitignore`、未进 git 树、两仓库 raw 404、CF 部署白名单不含 `.wrangler`（CF 上该路径 200 是 SPA fallback 返回 `index.html`）。GitHub 账号名 `pinkyhong`、MIT 版权署名、反馈 issues 链接、Supabase publishable key 均属公开标识 / 设计上公开的凭据，保留。
+- **未做**：9 处清单外的其它小字、C 组配色、itch 包重打、APK 热更新 Gitee 链路全清、生产 / CF 发布；两个仓库 About 一句话简介待用户提供 PAT 后用 GitHub API 更新（本机无 gh CLI / 无凭据，SSH 改不了元数据）。
+- **验证**：JS 语法 8/8；`npm run all` 全绿；对比度定向 11/11（含 `.wr-a`）；`r3c-a11y` FAIL **7 → 2**（仅剩 `.pu-resume`、`.win-btns button` 两条渐变按钮误报）；i18n 残留中文 0、sweep / 居中 / 竖屏 228 组全过。
+
 ## 未发布 · 准备层扩到 4 个入口 + 版本清单清理（v1.2.37）
 
 按用户批复「P1-3 都做，完成后推测试」。本轮**只推测试站**；生产 / Cloudflare Pages 仍停在 v1.2.35，等确认 OK 再推。
