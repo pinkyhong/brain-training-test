@@ -75,7 +75,8 @@ const URL = process.env.BASE_URL || BASE;
     const btn = [...document.querySelectorAll('#chCard .win-btns button')].find(b => /开始挑战/.test(b.textContent));
     if (!btn) return { ok: false, why: '没有开始挑战按钮' };
     btn.click();
-    await wait(700);
+    /* P1-3：挑战码入口现在先走 3-2-1 准备层（约 3.04s） */
+    await wait(3400);
     const act = document.querySelector('.screen.active');
     return {
       ok: !!act && act.id === 'ngplay',
@@ -144,7 +145,8 @@ const URL = process.env.BASE_URL || BASE;
       ta.value = '我在多巴胺玩了 #CUBE-M-2N9C-30 来挑战';
       const btn = [...document.querySelectorAll('#chCard .win-btns button')].find(b => /开始挑战/.test(b.textContent));
       if (btn) btn.click();
-      await wait(700);
+      /* P1-3：挑战码入口现在先走 3-2-1 准备层（约 3.04s） */
+      await wait(3400);
       const act = document.querySelector('.screen.active');
       out.launched = !!act && act.id === 'ngplay';
       out.screen = act ? act.id : '';

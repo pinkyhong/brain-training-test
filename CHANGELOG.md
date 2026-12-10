@@ -3,6 +3,20 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 准备层扩到 4 个入口 + 版本清单清理（v1.2.37）
+
+按用户批复「P1-3 都做，完成后推测试」。本轮**只推测试站**；生产 / Cloudflare Pages 仍停在 v1.2.35，等确认 OK 再推。
+
+- **P1-3 四个入口全部接入 3-2-1 准备层**（原只有「今日一题」的 `flash/reverse/memo` 3 款）：首页练习 7 个 detail 页「开始练习」按钮（`#practiceStart` / `#memStart` / `#linkStart` / `#schStart` / `#mgStart` / `#sdStart` / `#ngStartBtn`）、铁人赛与 Daily3（共用 `ironStartEvent`，3/5/8 项每项开局前各一次）、挑战码 / 深链 / 粘贴框（`BT_CODE.launch` 一处覆盖）。今日一题去掉 3 款白名单，16 款一律走准备层。
+- **触发粒度**：取「全 16 款一律 3-2-1」，不再按游戏类型白名单；只覆盖**从入口发起的开局**，结算页「再来一局 / 再挑战一次 / 重试本项 / 换一题」等内部重开保持即时，不额外等 3 秒。
+- **计时口径**：准备层在开局前，各游戏 `secs` 取自身 `elapsed`，等待**不进成绩**，Daily3 评级 `par` 基准不重标；进度条时钟 `IRON.t0` 由 `BT_READY.onGo` 平移扣掉等待，`IRON_RAIL.tick()` 在准备层期间定格（与暂停层同一处理）。实测单项平移 3063ms。
+- **取消语义**：`BT_READY` 新增 `opt.onGo` / `opt.onCancel`，`cancel(user)` 只把点遮罩 / Escape 算主动取消。主动取消时：今日一题清记账游标；铁人赛 / Daily3 视为「退出本场（不计成绩）」，复用 `show('hub')` 既有退出逻辑并置 `BT_NO_SAVE`，避免 `IRON.idx` 已递增却没开局、玩家卡在上一项已完成画面。`show()` / 连点 / `DAILY.cancel()` 的程序取消不触发退出。
+- **无效码先挡**：`BT_CODE.launch` 把连连看 `linkDim` 校验提到准备层之前，不再让玩家白等 3 秒才看到「挑战码无效」。
+- **回归套件同步**：`tests/dp_fixes.js`、`tests/win_share.js` 对「点开始 → 进对局」的等待补到 3.3 / 3.4s。`tests/cube_safe_check.js` / `cube_safe_land.js` 为**既有失败**（脚本假设 `#ngPracticeBtn` 进难度页，产品早已改为一键开局，`#ngDiff` 为空，崩在 66 / 24 行），在 HEAD `62f2018` 基线上同样失败，与本次改动无关，未修改。12 个 r3 QA 脚本中 `r3b-pause-state` / `r3b-iron-clean` 因准备层把 `#puQuit` 出现时机延后而过期，同场景由 `dp_fixes.js` M3 / M4 覆盖通过。
+- **另含上一轮未提交的本地改动**：`version.json` 废弃 `web` 字段清理（工程根新增清单、APK 构建模板与 `cf_update/version.json` 同步）、Gitee 第三镜像废案清除（`MIRRORS` 只剩 CF Pages + GitHub Pages 两条）、aria / 无障碍剩余清单 8 项（输入框可访问名称、toast `aria-live`、全局 `:focus-visible`、44px 触控目标、图形 SVG 描述性 `aria-label`、浮层初始焦点、`aria-labelledby`、装饰 SVG `aria-hidden`）。
+- **未改**：9 处小字对比度 < 4.5 与 C 组「品牌深紫强化」配色（按用户新规则「非逻辑 UI 事项先问再处理」，未获「改吧」前不动 CSS）；itch 上架收尾、微信小游戏定名 / 软著 / 备案按用户批复不做；APK 热更新 Gitee 链路未全清。
+- **验证**：JS 语法 8/8；`npm run all` 全绿；18 个扩展脚本 16 通过（2 个为上述既有失败，基线复现一致）；12 个 r3 QA 脚本 10 通过；P1-3 定向验证 **20/20**（4 入口就绪、3s 后开局、`t0` 平移、Escape / 点遮罩取消不死锁、连点单例、语言跟随、键盘不穿透、切屏作废、无效码不白等），零控制台错误。`i18n` bad 数 25 / 5 / 35 与 a11y 对比度 FAIL 7 处均与上轮一致（未改配色）。
+
 ## 未发布 · 第三轮 bug 复查修复（v1.2.36）
 
 按 `bug复查-2026-12-10.md` 只修 bug：改代码 → 本地全量验证 → 提交到本地，**不推任何远端、不上架、不做产品决策**。

@@ -62,7 +62,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await p.evaluate(() => { localStorage.clear(); location.reload(); });
   await wait(900);
   await p.evaluate(() => DAILY3.start());
-  await wait(700);
+  /* P1-3：Daily3 每项开局前都有准备层，进度条要等开局后才 mount 到对局屏 */
+  await wait(3300);
   const rail = await p.evaluate(() => {
     const r = document.getElementById('ironRail');
     return { there: !!r, txt: r ? r.textContent.replace(/\s+/g, ' ').trim() : '', h: r ? Math.round(r.getBoundingClientRect().height) : 0 };
