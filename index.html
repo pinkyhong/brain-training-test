@@ -4284,7 +4284,11 @@ document.addEventListener('click', function(e){
 $('#practiceStart').addEventListener('click', function(){ btReady(function(){ startPlay(practiceSize,'practice',rndSeed()); }); });
 $('#pkCreate').addEventListener('click', function(){ startPlay(pkSize,'pkhost',rndSeed()); });
 $('#pkJoin').addEventListener('click', function(){
-  var code=$('#pkCodeInput').value;
+  var code=($('#pkCodeInput').value||'').trim();
+  /* 结算卡「题号」行只显示纯种子（seed36：1~7 位 0-9A-Z），不含游戏类型与尺寸，
+     新码正则与旧码解码都不认，玩家照抄就判无效。这里按当前选中的尺寸补全成
+     完整挑战码再走原解析链，纯题号即可复盘同一副盘面；完整码/旧码不受影响。 */
+  if(/^[0-9A-Z]{1,7}$/i.test(code)) code='#SLID-'+pkSize+'-'+code.toUpperCase();
   if(btJoinUnified('slide',code)) return;
   var pk=pkDecode(code);
   if(!pk){ toast('挑战码无效'); return; }
@@ -7430,7 +7434,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.40';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.41';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -7947,7 +7951,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.40'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.41'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
