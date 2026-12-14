@@ -294,7 +294,8 @@
   .qr-card .qr-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
   .qr-card .qr-tip{font-size:11px;color:#8A85A0;line-height:1.6;margin:0;}
   /* 旧 APK WebView 兜底：长按图片存相册。保留系统默认 callout，别禁长按 */
-  .qr-hold-card .qr-hold-img{width:min(78vw,320px);max-height:58vh;object-fit:contain;border-radius:14px;box-shadow:0 6px 18px rgba(90,70,140,.15);-webkit-touch-callout:default;}
+  /* 三段式：老内核（Chromium<79）不支持 min()，第一段静态回退不能省 */
+  .qr-hold-card .qr-hold-img{width:78vw;--btfw13-width:min(78vw,320px);width:min(78vw,320px);max-width:78vw;max-height:58vh;object-fit:contain;border-radius:14px;box-shadow:0 6px 18px rgba(90,70,140,.15);-webkit-touch-callout:default;}
   /* 矮屏（320×568 / 740×360）错题多时结算卡超出首屏，按钮跟着滚动始终可见 */
   @media (max-height:640px){
     .win-card .win-btns{position:sticky;bottom:0;z-index:2;background:#fff;padding-top:8px;}

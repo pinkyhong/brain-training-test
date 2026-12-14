@@ -9,6 +9,7 @@
 
 - **网页侧（v1.2.45，`index.html`）**：`savePng()` 改为四路优先级——① 有 `BTApp.saveImage`（新版 APK 桥）→ PNG 的 dataURL 交给原生存相册，写入结果由原生 toast；② 有 Web Share（`navigator.canShare files`）→ 系统分享（网页/手机浏览器，行为不变）；③ 有 `BTApp` 但无桥（旧 APK）→ 弹出「长按图片保存」浮层，把完整挑战卡渲染成 `<img>`，用户长按走 WebView 系统菜单存相册；④ 桌面浏览器 → `<a download>`。原生桥受理前先 `prepHold(du)` 备好浮层图片，原生写入失败时它给浮层加 `.on` 直接兜底。
 - **新增**（仅兜底路径用到，常态视觉零变化）：`#qrHoldOv/#qrHoldCard` 浮层 DOM、`.qr-hold-img` 样式、`WIN_LBL` 四语 `qrHoldTitle/qrHoldTip`。
+- **老内核兼容（Mate 20 基准机）**：`.qr-hold-img` 的 `min(78vw,320px)` 按 `RULES.md` 写成三段式静态回退（`width:78vw; --btfw13-width:min(...); width:min(...)`），老内核（Chromium<79）整条 `min()` 被丢弃时仍有 78vw 宽度，且运行时 polyfill 会把 `--btfw13-width` 实算成 px 内联。模拟老内核实测`内联 304.2px`、图片不塌陷。复用既有 `.overlay`（Mate 20 已验证），未引入 `inset/aspect-ratio`；JS 新增的 Promise/FileReader/Blob 在老内核均可用。
 - **原生侧（`android-apk-build/java/com/pinkyhong/brain/MainActivity.java`）**：`BTApp` 桥新增 `saveImage(dataUrl,name)`——Base64 解 PNG，API≥29 用 MediaStore `RELATIVE_PATH=Pictures/BrainTraining` + `IS_PENDING` 落相册，API≤28 直接 insert；成功 toast「已保存到相册」，失败 toast「保存失败，请长按图片保存」并通知网页弹长按浮层。需重打 APK 才生效（改壳）。
 - **版本**：`WEB_VER` 与 About 兜底串 `1.2.44 → 1.2.45`，README 同步。APK `VN/VC` 由 `build_bt.sh` 控制，重打时升。
 - **验证**：`npm run all` 全绿、零页面报错；端到端覆盖四路——桥受理（收到 `data:image/png;base64` + 文件名、浮层不弹但图已备好）、原生失败兜底（浮层可弹且图在）、系统分享（仍优先、不弹浮层）、旧 APK 长按（去掉 Web Share 后浮层出现、四语文案正确、关闭按钮可用）、桌面下载。
