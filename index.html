@@ -6272,7 +6272,8 @@ var BT_SHARE=(function(){
    底层复用 BT_SHARE.link()/text() 与 copyText/SHARE 保存模式，不改复盘逻辑。
    URL 超过二维码容量、或本地 file:// 无深链时，返回 false 让调用方回退原分享。 */
 var QR_SHARE=(function(){
-  var ov=null, card=null, curSvg=null, curTxt=null, curSeed=null;
+  var ov=null, card=null, curSvg=null, curTxt=null, curSeed=null, curLbl=null, curUrl='';
+  var QR_FONT='"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif';
   function el(){ if(!ov){ ov=document.getElementById('qrOv'); card=document.getElementById('qrCard'); } return ov; }
   function hide(){ var o=el(); if(o) o.classList.remove('on'); }
   function svgFor(url){
@@ -6284,21 +6285,116 @@ var QR_SHARE=(function(){
       out+='<rect x="'+((c+pad)*cell)+'" y="'+((r+pad)*cell)+'" width="'+cell+'" height="'+cell+'" fill="#2A2440"/>';
     return out+'</svg>';
   }
+  /* 把弹窗内容绘成一张完整挑战卡：标题/说明/二维码/题号/分享文案/提示语，
+     收图的人一眼就知道是扫码挑战，而不是一个来路不明的二维码。
+     配色沿用成绩卡（SHARE）的浅紫渐变体系，不引入新视觉。 */
+  function fitFont(c,text,max,size,weight){
+    var s=size;
+    do{ c.font=(weight||'800')+' '+s+'px '+QR_FONT; if(c.measureText(text).width<=max) break; s-=2; }while(s>14);
+  }
+  function wrapLines(c,text,max){
+    text=String(text||'');
+    /* 拉丁语系按空格分词，避免把单词拆成两行；中文/日文按字符断行 */
+    var cjk=/[\u4e00-\u9fff\u3040-\u30ff]/.test(text);
+    var parts=cjk?text.split(''):text.split(/(\s+)/);
+    var line='', out=[], i;
+    for(i=0;i<parts.length;i++){
+      var piece=parts[i], t=line+piece;
+      if(c.measureText(t).width<=max){ line=t; continue; }
+      if(line){ out.push(line.replace(/\s+$/,'')); line=''; }
+      /* 单个 token 就超宽（长 URL）：按字符强切，保证不溢出 */
+      if(c.measureText(piece).width>max){
+        var s='';
+        for(var j=0;j<piece.length;j++){
+          if(c.measureText(s+piece[j]).width>max && s){ out.push(s); s=''; }
+          s+=piece[j];
+        }
+        line=s;
+      } else line=piece.replace(/^\s+/,'');
+    }
+    if(line.replace(/\s+/,'')) out.push(line.replace(/\s+$/,''));
+    return out;
+  }
+  function drawLines(c,lines,x,y,lineH){ for(var i=0;i<lines.length;i++) c.fillText(lines[i],x,y+i*lineH); }
+  function drawCard(){
+    var W=720;
+    var cv=document.createElement('canvas'), c=cv.getContext('2d');
+    var L=curLbl||winLbl(), boxX=48, boxW=W-96;
+
+    /* 先量文案行数，画布高度随内容伸缩（多语言长文案不溢出、短文案不留白） */
+    c.font='600 23px '+QR_FONT;
+    var txtLines=wrapLines(c,curTxt,boxW-32);
+    c.font='600 22px '+QR_FONT;
+    var tipLines=wrapLines(c,L.qrTip,W-112);
+    var box=420, qx=(W-box)/2, qy=210, qy2=qy+box+34;
+    var ty=qy2+96, txtH=txtLines.length*34+36;
+    var tipY=ty+txtH+46, tipH=tipLines.length*32;
+    var H=tipY+tipH+58;
+
+    cv.width=W; cv.height=H;
+    var g=c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#F5EEFC'); g.addColorStop(.55,'#FDF7FF'); g.addColorStop(1,'#FFFFFF');
+    c.fillStyle=g; c.fillRect(0,0,W,H);
+    var g2=c.createLinearGradient(0,0,W,0);
+    g2.addColorStop(0,'#9B5DE5'); g2.addColorStop(.6,'#C9A3F3'); g2.addColorStop(1,'#FF6B9D');
+    c.fillStyle=g2; c.fillRect(0,0,W,14);
+
+    /* 标题 + 副标题 */
+    c.textAlign='left'; c.fillStyle='#2E2049';
+    fitFont(c,L.qrTitle,W-112,68,'800'); c.fillText(L.qrTitle,56,116);
+    c.fillStyle='#6B6478'; fitFont(c,L.qrSub,W-112,30,'600'); c.fillText(L.qrSub,56,172);
+
+    /* 二维码：白底圆角框居中，模块直接由 curUrl 生成（与弹窗同一条深链） */
+    c.fillStyle='#fff';
+    if(c.roundRect){ c.beginPath(); c.roundRect(qx,qy,box,box,20); c.fill(); }
+    else c.fillRect(qx,qy,box,box);
+    c.save(); c.strokeStyle='#EFEAF8'; c.lineWidth=3;
+    if(c.roundRect){ c.beginPath(); c.roundRect(qx,qy,box,box,20); c.stroke(); }
+    else c.strokeRect(qx,qy,box,box);
+    c.restore();
+    try{
+      var qr=qrcode(0,'M'); qr.addData(curUrl); qr.make();
+      var n=qr.getModuleCount(), qpad=18, cell=(box-qpad*2)/n;
+      c.fillStyle='#2A2440';
+      for(var r=0;r<n;r++) for(var col=0;col<n;col++) if(qr.isDark(r,col))
+        c.fillRect(qx+qpad+col*cell, qy+qpad+r*cell, Math.ceil(cell), Math.ceil(cell));
+    }catch(e){}
+
+    /* 题号胶囊 */
+    c.textAlign='center';
+    var qText=L.q+'  '+curSeed;
+    c.font='800 34px '+QR_FONT;
+    var pw=c.measureText(qText).width+44;
+    c.fillStyle='#EFEAF9';
+    if(c.roundRect){ c.beginPath(); c.roundRect((W-pw)/2,qy2,pw,52,26); c.fill(); }
+    else c.fillRect((W-pw)/2,qy2,pw,52);
+    c.fillStyle='#6E4FD0'; c.fillText(qText,W/2,qy2+36);
+
+    /* 分享文案（含深链） */
+    var by=ty-32;
+    c.fillStyle='#FAF8FF'; c.strokeStyle='#C9BFF0'; c.lineWidth=2;
+    c.beginPath();
+    if(c.roundRect){ c.roundRect(boxX,by,boxW,txtH,14); } else { c.rect(boxX,by,boxW,txtH); }
+    c.fill(); c.stroke();
+    c.textAlign='left'; c.fillStyle='#4A4066'; c.font='600 23px '+QR_FONT;
+    drawLines(c,txtLines,boxX+16,ty,34);
+
+    /* 底部提示 + 品牌 */
+    c.textAlign='center'; c.fillStyle='#8A85A0'; c.font='600 22px '+QR_FONT;
+    drawLines(c,tipLines,W/2,tipY,32);
+    c.fillStyle='#B8B2CA'; c.font='600 22px '+QR_FONT;
+    c.fillText('brain-training',W/2,H-44);
+    var g3=c.createLinearGradient(0,0,W,0);
+    g3.addColorStop(0,'#FF6B9D'); g3.addColorStop(1,'#9B5DE5');
+    c.fillStyle=g3; c.fillRect(0,H-14,W,14);
+    return cv;
+  }
   /* 生成 PNG blob：让「保存图片」在系统分享可用时走分享、否则回退下载。
      移动端 WebView 普遍忽略 <a download>，只走下载会表现为「点了没反应」。 */
   function makePng(cb){
     try{
-      var blob=new Blob([curSvg],{type:'image/svg+xml;charset=utf-8'});
-      var url=URL.createObjectURL(blob), img=new Image();
-      img.onload=function(){
-        try{
-          var cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height;
-          cv.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
-          if(cv.toBlob) cv.toBlob(cb,'image/png'); else cb(null);
-        }catch(e){ URL.revokeObjectURL(url); cb(null); }
-      };
-      img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
-      img.src=url;
+      var cv=drawCard();
+      if(cv.toBlob) cv.toBlob(cb,'image/png'); else cb(null);
     }catch(e){ cb(null); }
   }
   function dlPng(b){
@@ -6337,6 +6433,7 @@ var QR_SHARE=(function(){
     try{ curSvg=svgFor(url); }catch(e){ return false; }  /* 超容量/异常 → 回退 */
     curTxt=BT_SHARE.text(c);
     curSeed=BT_CODE.seed36(c.seed);
+    curLbl=L; curUrl=url;   /* 供「保存图片」把整张弹窗绘成卡片 */
     card.innerHTML='<button class="qr-x" id="qrX" aria-label="'+btTr('关闭')+'">×</button>'
       +'<h2>'+L.qrTitle+'</h2><p class="sub">'+L.qrSub+'</p>'
       +'<div class="qr-frame">'+curSvg+'</div>'
@@ -9821,7 +9918,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.43';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.44';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -10338,7 +10435,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.43'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.44'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
