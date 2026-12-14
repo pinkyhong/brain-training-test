@@ -41,6 +41,10 @@ const URL = process.env.BASE_URL || BASE;
     const q = s => document.querySelector(s);
     const cards = [...document.querySelectorAll('.proj-card[data-proj],.proj-card[data-ng]')];
     const badges = [...document.querySelectorAll('.p-badge')];
+    // itch 模式角标不再整行隐藏，而是用 ::after 显示「练习 / 好友挑战码」（四语）
+    const badgeAfters = badges.map(b => getComputedStyle(b, '::after'));
+    const badgeTexts = [...new Set(badgeAfters.map(a => String(a.content || '')))];
+    const badgeFs = badgeAfters.length ? parseFloat(badgeAfters[0].fontSize) : 0;
     const dailyName = (q('#dailyName') || {}).textContent || '';
 
     return {
@@ -48,6 +52,8 @@ const URL = process.env.BASE_URL || BASE;
       cardCount: cards.length,
       cardsVisible: cards.filter(vis).length,
       badgeVisible: badges.filter(vis).length,
+      badgeTexts: badgeTexts,
+      badgeFs: badgeFs,
       hubNetVisible: vis(q('#hubNet')),
       hubStatsVisible: vis(q('#hubStats')),
       onlineBtnsVisible: [...document.querySelectorAll('[data-online],#ngOnlineBtn,#ironOnline')].filter(vis).length,
@@ -88,7 +94,12 @@ const URL = process.env.BASE_URL || BASE;
   if (!out.itchClass) fail.push('ITCH 标记未生效（html 上没有 itch 类）');
   if (out.cardCount !== 16) fail.push(`首页游戏卡片 ${out.cardCount} 个，应为 16`);
   if (out.cardsVisible !== 16) fail.push(`可见卡片只有 ${out.cardsVisible} 个`);
-  if (out.badgeVisible > 0) fail.push(`仍有 ${out.badgeVisible} 个「可练习 / PK / 在线」角标可见`);
+  // 旧断言按「角标应整行隐藏」判定；现设计为 ::after 显示「练习 / 好友挑战码」（四语）
+  if (out.badgeVisible !== 16) fail.push(`角标可见 ${out.badgeVisible} 个，应为 16（itch 改为显示新文案，不再隐藏）`);
+  if (!(out.badgeFs > 0)) fail.push('角标 ::after 未显示（字号为 0 或缺失）');
+  var badgeOk = /练习 \/ 好友挑战码|練習 \/ 好友挑戰碼|Practice \/ Friend codes|練習 \/ フレンドコード/;
+  if (!out.badgeTexts.length || out.badgeTexts.some(function(t){ return !badgeOk.test(t); }))
+    fail.push('角标文案未改口：' + out.badgeTexts.join(' , '));
   if (out.hubNetVisible) fail.push('在线人数条仍可见');
   if (out.hubStatsVisible) fail.push('访问统计仍可见');
   if (out.onlineBtnsVisible > 0) fail.push(`仍有 ${out.onlineBtnsVisible} 个在线按钮可见`);

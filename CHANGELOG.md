@@ -3,7 +3,18 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
-## 未发布 · 保存图片改为完整挑战卡（v1.2.44）
+## 未发布 · 安卓 APK 保存图片失效（v1.2.45）
+
+用户反馈网页端「保存图片」已正常，但安卓 App 里点了没反应。根因不是网页逻辑：APK 是 WebView 壳，而 `savePng()` 依赖的两条路在原生 WebView 里都失效——`navigator.share({files})` 不存在，`<a download href=blob:>` 的 blob URL 不被 WebView `DownloadListener` 拦截（该监听器只把 http/https 下载甩给系统浏览器）。网页/Chrome 支持这两条路，所以只有 App 坏。
+
+- **网页侧（v1.2.45，`index.html`）**：`savePng()` 改为四路优先级——① 有 `BTApp.saveImage`（新版 APK 桥）→ PNG 的 dataURL 交给原生存相册，写入结果由原生 toast；② 有 Web Share（`navigator.canShare files`）→ 系统分享（网页/手机浏览器，行为不变）；③ 有 `BTApp` 但无桥（旧 APK）→ 弹出「长按图片保存」浮层，把完整挑战卡渲染成 `<img>`，用户长按走 WebView 系统菜单存相册；④ 桌面浏览器 → `<a download>`。原生桥受理前先 `prepHold(du)` 备好浮层图片，原生写入失败时它给浮层加 `.on` 直接兜底。
+- **新增**（仅兜底路径用到，常态视觉零变化）：`#qrHoldOv/#qrHoldCard` 浮层 DOM、`.qr-hold-img` 样式、`WIN_LBL` 四语 `qrHoldTitle/qrHoldTip`。
+- **原生侧（`android-apk-build/java/com/pinkyhong/brain/MainActivity.java`）**：`BTApp` 桥新增 `saveImage(dataUrl,name)`——Base64 解 PNG，API≥29 用 MediaStore `RELATIVE_PATH=Pictures/BrainTraining` + `IS_PENDING` 落相册，API≤28 直接 insert；成功 toast「已保存到相册」，失败 toast「保存失败，请长按图片保存」并通知网页弹长按浮层。需重打 APK 才生效（改壳）。
+- **版本**：`WEB_VER` 与 About 兜底串 `1.2.44 → 1.2.45`，README 同步。APK `VN/VC` 由 `build_bt.sh` 控制，重打时升。
+- **验证**：`npm run all` 全绿、零页面报错；端到端覆盖四路——桥受理（收到 `data:image/png;base64` + 文件名、浮层不弹但图已备好）、原生失败兜底（浮层可弹且图在）、系统分享（仍优先、不弹浮层）、旧 APK 长按（去掉 Web Share 后浮层出现、四语文案正确、关闭按钮可用）、桌面下载。
+- **发布**：网页先推测试服确认；APK 需 Android SDK + JDK 重打（本机当前无此环境）。
+
+## 已发布 · 保存图片改为完整挑战卡（v1.2.44）
 
 用户反馈 v1.2.43 存下来的图只有光秃秃一个二维码，别人收到不知道是干嘛的，要求把整个弹窗内容存下来。
 

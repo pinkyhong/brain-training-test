@@ -293,6 +293,8 @@
   .qr-card .qr-btns button{flex:1;min-width:120px;min-height:44px;border:none;border-radius:14px;padding:13px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;background:#F2EFF8;color:#5b4a86;}
   .qr-card .qr-btns button.primary{background:linear-gradient(135deg,#9B5DE5,#FF6B9D);color:#fff;}
   .qr-card .qr-tip{font-size:11px;color:#8A85A0;line-height:1.6;margin:0;}
+  /* 旧 APK WebView 兜底：长按图片存相册。保留系统默认 callout，别禁长按 */
+  .qr-hold-card .qr-hold-img{width:min(78vw,320px);max-height:58vh;object-fit:contain;border-radius:14px;box-shadow:0 6px 18px rgba(90,70,140,.15);-webkit-touch-callout:default;}
   /* 矮屏（320×568 / 740×360）错题多时结算卡超出首屏，按钮跟着滚动始终可见 */
   @media (max-height:640px){
     .win-card .win-btns{position:sticky;bottom:0;z-index:2;background:#fff;padding-top:8px;}
@@ -2038,6 +2040,7 @@ window.BT_ICO={"challenge":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   <!-- 好友挑战确认（剪贴板检测到题号时弹出） -->
   <div id="chOv" class="overlay"><div class="win-card" id="chCard"></div></div>
   <div id="qrOv" class="overlay"><div class="win-card qr-card" id="qrCard"></div></div>
+  <div id="qrHoldOv" class="overlay"><div class="win-card qr-hold-card" id="qrHoldCard"></div></div>
 
 <script src="supabase.js" defer></script>
 <script>
@@ -6403,12 +6406,50 @@ var QR_SHARE=(function(){
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(u); if(a.parentNode) a.parentNode.removeChild(a); },1500);
   }
+  function blobUrl(b){
+    return new Promise(function(res){
+      try{ var fr=new FileReader(); fr.onload=function(){ res(String(fr.result||'')); }; fr.onerror=function(){ res(''); }; fr.readAsDataURL(b); }
+      catch(e){ res(''); }
+    });
+  }
+  /* 旧 APK WebView：既无系统分享也无原生桥。把挑战卡显示成一张可长按的图片，
+     用户长按 → WebView 系统菜单「保存图片」存相册。只影响这一条兜底路径。 */
+  function prepHold(dataUrl){
+    var ov2=document.getElementById('qrHoldOv'), c2=document.getElementById('qrHoldCard'), L=curLbl||winLbl();
+    if(!ov2||!c2||!dataUrl) return null;
+    c2.innerHTML='<button class="qr-x" id="qrHoldX" aria-label="'+btTr('关闭')+'">×</button>'
+      +'<h2>'+L.qrHoldTitle+'</h2>'
+      +'<img class="qr-hold-img" src="'+dataUrl+'" alt="QR">'
+      +'<p class="qr-tip">'+L.qrHoldTip+'</p>';
+    var X=c2.querySelector('#qrHoldX'); if(X) X.onclick=function(){ ov2.classList.remove('on'); };
+    ov2.onclick=function(e){ if(e.target===ov2) ov2.classList.remove('on'); };
+    return ov2;
+  }
+  function holdToSave(dataUrl){
+    var ov2=prepHold(dataUrl);
+    if(!ov2){ toast(btTr('生成失败')); return; }
+    ov2.classList.add('on');
+  }
   function savePng(){
     if(!curSvg) return;
     makePng(function(b){
       if(!b){ toast(btTr('生成失败')); return; }
       var name='bt-qr-'+curSeed+'.png';
-      /* 手机：优先系统分享（可存相册/文件），失败或取消才回退下载 */
+      /* ① 新版 APK：原生桥把 PNG 直存相册（WebView 里 <a download> 与 Web Share 都不可靠） */
+      if(window.BTApp && BTApp.saveImage){
+        blobUrl(b).then(function(du){
+          if(!du){ toast(btTr('生成失败')); return; }
+          prepHold(du);  /* 先备好长按浮层：原生写入失败时直接弹它兜底 */
+          try{
+            var r=BTApp.saveImage(du, name);
+            /* 原生受理后由它 toast 成功；若写入失败，原生会自行给浮层加 .on */
+            if(r===true || r==='1' || r===1) return;
+          }catch(e){}
+          var ov2=document.getElementById('qrHoldOv'); if(ov2) ov2.classList.add('on');
+        });
+        return;
+      }
+      /* ② 手机浏览器（网页）：系统分享，可存相册/文件 */
       var shared=false;
       try{
         if(navigator.share && navigator.canShare && window.File){
@@ -6421,6 +6462,12 @@ var QR_SHARE=(function(){
         }
       }catch(e){}
       if(shared) return;
+      /* ③ 旧 APK WebView：无分享能力 → 长按保存浮层 */
+      if(window.BTApp){
+        blobUrl(b).then(holdToSave);
+        return;
+      }
+      /* ④ 桌面浏览器：<a download> 下载 */
       try{ dlPng(b); toast(btTr('已保存图片')); }
       catch(e){ toast(btTr('生成失败')); }
     });
@@ -6554,10 +6601,10 @@ window.addEventListener('load',function(){ try{ BT_CHALLENGE.fromUrl(); }catch(e
 
 /* 结算页两处标签：原来只有中文，英文/日文界面会夹汉字 */
 var WIN_LBL={
-  'zh-Hans':{q:'题号',share:'分享给好友',card:'复制战绩',retry:'这次一道都没答对，放慢一点再试',qrTitle:'扫码挑战',qrSub:'让好友扫一扫，直接开打同一局',qrSave:'保存图片',qrCopy:'复制链接',qrCopied:'已复制',qrTip:'好友扫码后会自动弹出挑战窗，无需粘贴码。'},
-  'zh-Hant':{q:'題號',share:'分享給好友',card:'複製戰績',retry:'這次一道都沒答對，放慢一點再試',qrTitle:'掃碼挑戰',qrSub:'讓好友掃一掃，直接開打同一局',qrSave:'儲存圖片',qrCopy:'複製連結',qrCopied:'已複製',qrTip:'好友掃碼後會自動彈出挑戰窗，無需貼上碼。'},
-  'en':{q:'Puzzle',share:'Challenge a friend',card:'Copy result',retry:'No correct answers this time — take it slower',qrTitle:'Scan to challenge',qrSub:'Let a friend scan and play the same puzzle',qrSave:'Save image',qrCopy:'Copy link',qrCopied:'Copied',qrTip:'Your friend scans it and the challenge pops up — no code to paste.'},
-  'ja':{q:'問題番号',share:'友達に挑戦',card:'結果をコピー',retry:'今回は全問不正解。ゆっくりもう一度',qrTitle:'スキャンして挑戦',qrSub:'友達がスキャンすれば同じ問題で対戦できます',qrSave:'画像を保存',qrCopy:'リンクをコピー',qrCopied:'コピーしました',qrTip:'友達がスキャンすると挑戦画面が自動で開き、コードの貼り付けは不要です。'}
+  'zh-Hans':{q:'题号',share:'分享给好友',card:'复制战绩',retry:'这次一道都没答对，放慢一点再试',qrTitle:'扫码挑战',qrSub:'让好友扫一扫，直接开打同一局',qrSave:'保存图片',qrCopy:'复制链接',qrCopied:'已复制',qrTip:'好友扫码后会自动弹出挑战窗，无需粘贴码。',qrHoldTitle:'长按图片保存',qrHoldTip:'长按下方图片，选择「保存到相册」。'},
+  'zh-Hant':{q:'題號',share:'分享給好友',card:'複製戰績',retry:'這次一道都沒答對，放慢一點再試',qrTitle:'掃碼挑戰',qrSub:'讓好友掃一掃，直接開打同一局',qrSave:'儲存圖片',qrCopy:'複製連結',qrCopied:'已複製',qrTip:'好友掃碼後會自動彈出挑戰窗，無需貼上碼。',qrHoldTitle:'長按圖片儲存',qrHoldTip:'長按下方圖片，選擇「儲存至相簿」。'},
+  'en':{q:'Puzzle',share:'Challenge a friend',card:'Copy result',retry:'No correct answers this time — take it slower',qrTitle:'Scan to challenge',qrSub:'Let a friend scan and play the same puzzle',qrSave:'Save image',qrCopy:'Copy link',qrCopied:'Copied',qrTip:'Your friend scans it and the challenge pops up — no code to paste.',qrHoldTitle:'Hold image to save',qrHoldTip:'Press and hold the image below, then choose "Save to Photos".'},
+  'ja':{q:'問題番号',share:'友達に挑戦',card:'結果をコピー',retry:'今回は全問不正解。ゆっくりもう一度',qrTitle:'スキャンして挑戦',qrSub:'友達がスキャンすれば同じ問題で対戦できます',qrSave:'画像を保存',qrCopy:'リンクをコピー',qrCopied:'コピーしました',qrTip:'友達がスキャンすると挑戦画面が自動で開き、コードの貼り付けは不要です。',qrHoldTitle:'画像を長押しして保存',qrHoldTip:'下の画像を長押しし、「写真に保存」を選んでください。'}
 };
 function winLbl(){ return WIN_LBL[btLang()]||WIN_LBL['zh-Hans']; }
 function showWin(emoji,title,sub,buttons,opt){
@@ -9918,7 +9965,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.44';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.45';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -10435,7 +10482,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.44'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.45'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
