@@ -6284,8 +6284,9 @@ var QR_SHARE=(function(){
       out+='<rect x="'+((c+pad)*cell)+'" y="'+((r+pad)*cell)+'" width="'+cell+'" height="'+cell+'" fill="#2A2440"/>';
     return out+'</svg>';
   }
-  function savePng(){
-    if(!curSvg) return;
+  /* 生成 PNG blob：让「保存图片」在系统分享可用时走分享、否则回退下载。
+     移动端 WebView 普遍忽略 <a download>，只走下载会表现为「点了没反应」。 */
+  function makePng(cb){
     try{
       var blob=new Blob([curSvg],{type:'image/svg+xml;charset=utf-8'});
       var url=URL.createObjectURL(blob), img=new Image();
@@ -6293,19 +6294,40 @@ var QR_SHARE=(function(){
         try{
           var cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height;
           cv.getContext('2d').drawImage(img,0,0); URL.revokeObjectURL(url);
-          cv.toBlob(function(b){
-            if(!b){ toast(btTr('生成失败')); return; }
-            var u=URL.createObjectURL(b), a=document.createElement('a');
-            a.href=u; a.download='bt-qr-'+curSeed+'.png';
-            document.body.appendChild(a); a.click();
-            setTimeout(function(){ URL.revokeObjectURL(u); if(a.parentNode) a.parentNode.removeChild(a); },1500);
-            toast(btTr('已保存图片'));
-          },'image/png');
-        }catch(e){ URL.revokeObjectURL(url); toast(btTr('生成失败')); }
+          if(cv.toBlob) cv.toBlob(cb,'image/png'); else cb(null);
+        }catch(e){ URL.revokeObjectURL(url); cb(null); }
       };
-      img.onerror=function(){ URL.revokeObjectURL(url); toast(btTr('生成失败')); };
+      img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
       img.src=url;
-    }catch(e){ toast(btTr('生成失败')); }
+    }catch(e){ cb(null); }
+  }
+  function dlPng(b){
+    var u=URL.createObjectURL(b), a=document.createElement('a');
+    a.href=u; a.download='bt-qr-'+curSeed+'.png';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); if(a.parentNode) a.parentNode.removeChild(a); },1500);
+  }
+  function savePng(){
+    if(!curSvg) return;
+    makePng(function(b){
+      if(!b){ toast(btTr('生成失败')); return; }
+      var name='bt-qr-'+curSeed+'.png';
+      /* 手机：优先系统分享（可存相册/文件），失败或取消才回退下载 */
+      var shared=false;
+      try{
+        if(navigator.share && navigator.canShare && window.File){
+          var f=new File([b],name,{type:'image/png'});
+          if(navigator.canShare({files:[f]})){
+            shared=true;
+            navigator.share({files:[f],title:btTr('brain-training')}).catch(function(){});
+            toast(btTr('已保存图片'));
+          }
+        }
+      }catch(e){}
+      if(shared) return;
+      try{ dlPng(b); toast(btTr('已保存图片')); }
+      catch(e){ toast(btTr('生成失败')); }
+    });
   }
   function open(c){
     if(!c || !el()) return false;
@@ -9799,7 +9821,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.42';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.43';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -10316,7 +10338,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.42'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.43'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；

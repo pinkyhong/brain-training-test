@@ -3,6 +3,15 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
+## 未发布 · 二维码保存图片失效（v1.2.43）
+
+用户反馈手机上点「保存图片」没反应，只能手动截图。定位为纯移动端 fallback 缺失：二维码保存只走 `<a download>`+blob URL，手机 WebView（微信/内置浏览器等）普遍忽略该下载且无任何提示；而工程里成绩卡模块早有 `navigator.share({files})` 方案，二维码这里漏了。
+
+- **修复**：`QR_SHARE` 的 `savePng()` 拆成 `makePng`（SVG→canvas→PNG blob）/`dlPng`（原下载）/`savePng`（分级）：PNG 生成后，若 `navigator.share + navigator.canShare({files})` 可用则调系统分享（手机可存相册/文件），失败或不支持才回退原 `a.download`。用户取消分享不重复弹下载。
+- **不变**：二维码视觉、DOM、CSS、文案、其它分享逻辑一律未动；仅改这一个按钮的保存行为。
+- **版本**：`WEB_VER` 与 About 兜底串 `1.2.42 → 1.2.43`，README 同步；APK `version.json` 未动。
+- **发布**：按纪律先推测试服，用户确认后再生产 / CF。
+
 ## 未发布 · 结算页扫码挑战（v1.2.42）
 
 用户反馈"分享不方便"，要求点「分享给好友」直接出二维码界面。按 mockup 三版确认（去掉新增按钮 / 复制深链改复制链接 / 整段文案放文本框一起复制）落地。
