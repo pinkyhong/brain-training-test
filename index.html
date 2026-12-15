@@ -2043,7 +2043,11 @@ window.BT_ICO={"challenge":"data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%2
   <div id="qrOv" class="overlay"><div class="win-card qr-card" id="qrCard"></div></div>
   <div id="qrHoldOv" class="overlay"><div class="win-card qr-hold-card" id="qrHoldCard"></div></div>
 
-<script src="supabase.js" defer></script>
+<!-- supabase.js 延迟到首屏绘制后再加载：222KB SDK 仅用于在线PK/统计，
+     若在首屏与 746KB 主文档抢带宽，慢网络下会明显拖慢界面出现。
+     用未知 type 让浏览器先不加载（itch 打包正则仍按 src 匹配删除此标签）。
+     真正的加载在首屏后由下方内联脚本动态触发。 -->
+<script src="supabase.js" type="text/x-lazy-supabase" defer></script>
 <script>
 /* ===== 内联二维码生成器（MIT，Kazuhiko Arase，2009）=====
    用途：结算页「分享给好友」把挑战深链编码成二维码，好友扫码直接复盘。
@@ -9966,7 +9970,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.45';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.46';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -10363,6 +10367,24 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
   window.addEventListener('load',function(){init();var a=el('hubAccept');if(a)a.addEventListener('click',toggleAccept);var io=el('ironOnline');if(io)io.addEventListener('click',openPick);});
 })();
 
+/* ===== Supabase SDK 延迟加载 =====
+   首屏绘制完成后才去下载 222KB SDK，避免它和主文档抢带宽拖慢界面出现。
+   SDK 到位后再连一次在线模块（BT_RT.init），在线PK/人数晚几秒连通属预期。
+   itch 单机包 ITCH=true：上方 src 标签已被打包脚本删除，这里直接跳过。 */
+(function(){
+  if(typeof ITCH!=='undefined'&&ITCH) return;
+  function loadSdk(){
+    if(window.supabase){ try{ if(window.BT_RT) BT_RT.init(); }catch(e){} return; }
+    var s=document.createElement('script'); s.src='supabase.js'; s.async=true;
+    s.onload=function(){ try{ if(window.BT_RT) BT_RT.init(); }catch(e){} };
+    s.onerror=function(){};  /* 在线功能降级，不影响离线游戏 */
+    (document.head||document.body).appendChild(s);
+  }
+  /* 首屏后触发：load 已过则立即（微延时让首帧先绘制），否则等 load */
+  if(document.readyState==='complete') setTimeout(loadSdk,150);
+  else window.addEventListener('load',function(){ setTimeout(loadSdk,150); });
+})();
+
 </script>
 <script>
 /* ===== 安全区兜底 =====
@@ -10483,7 +10505,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.45'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.46'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
