@@ -3,12 +3,12 @@
 版本号规则：网页（`index.html`）随 commit 发布，APK 壳单独版本号（`versionName` / `versionCode`）。
 装过一次 APK 之后，**网页更新会自动热更新，不必重下 APK**；只有改原生壳（图标、应用名、权限、远程地址）才需要发新包。
 
-## 未发布 · 首屏加载变慢（v1.2.46）
+## 未发布 · 首屏加载变慢（v1.2.47）
 
 朋友反馈「加载空白好一会才有界面、之前很快」。排查结论：**真凶不是体积，是 `supabase.js` 挤在首屏关键路径**。
 
 - **诊断**（线上冷加载实测）：`supabase.js` 单独 222KB（完整 SDK，仅用于在线 PK/统计），以 `<script defer>` 加载时是 `domContentLoaded` 的最后阻塞项——GitHub 生产站上它下载要 8.6s（DCL 9.9s），屏蔽后 DCL 降到 3.1s；Cloudflare 因 CDN 快仅 2.2s。单文件体积 v1.2.41=677KB→v1.2.42=738KB（+61KB 二维码库）→现 746KB，但本地脚本编译只差 0.3ms（4.4→4.7ms），体积是次要因素。首屏静态 hub 本身约 1s 可见；慢网络下主文档 + 222KB SDK 抢带宽才导致「白等」。
-- **修复（v1.2.46，纯功能、视觉零变化）**：`supabase.js` 的 `<script>` 改为未知 `type`（浏览器不预加载，itch 打包正则仍按 `src` 匹配删除），新增首屏后加载器——`load` 后微延时 150ms 再动态注入真正的 script；SDK 到位后调 `BT_RT.init()` 重连在线模块；加载失败静默降级（离线游戏不受影响）；ITCH 单机包跳过。
+- **修复（v1.2.47，纯功能、视觉零变化）**：`supabase.js` 的 `<script>` 改为未知 `type`（浏览器不预加载，itch 打包正则仍按 `src` 匹配删除），新增首屏后加载器——`DOMContentLoaded` 后微延时 150ms 再动态注入真正的 script（用 DCL 而非 `load`，避免被图片等其它资源拖住；本地 DCL 仅 35ms）；SDK 到位后调 `BT_RT.init()` 重连在线模块；加载失败静默降级（离线游戏不受影响）；ITCH 单机包跳过。
 - **验证**：模拟 SDK 慢 4s 时，`load` 67ms 完成、DCL 37ms、hub 已 active（首屏完全不等 SDK），4.6s 后在线 `ready=true`；全量回归全绿（在线 PK 两人对战跑通、零报错）；itch 包 `supabaseLoaded:false`、无外部请求、16 卡齐全、可进对局；JS 语法 9/9 通过。
 
 ## 未发布 · 安卓 APK 保存图片失效（v1.2.45）

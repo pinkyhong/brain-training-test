@@ -9970,7 +9970,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.46';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.47';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -10380,9 +10380,11 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
     s.onerror=function(){};  /* 在线功能降级，不影响离线游戏 */
     (document.head||document.body).appendChild(s);
   }
-  /* 首屏后触发：load 已过则立即（微延时让首帧先绘制），否则等 load */
-  if(document.readyState==='complete') setTimeout(loadSdk,150);
-  else window.addEventListener('load',function(){ setTimeout(loadSdk,150); });
+  /* 首屏后触发：用 DOMContentLoaded（不等图片/load，避免被其它资源拖住），
+     微延时 150ms 让首帧先绘制，再下载 SDK */
+  function arm(){ setTimeout(loadSdk,150); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arm);
+  else arm();
 })();
 
 </script>
@@ -10505,7 +10507,7 @@ window.__BT.NG=NG; window.__BT.NG_CFG=NG_CFG; window.__BT.ngStart=ngStart; windo
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.46'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.47'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
