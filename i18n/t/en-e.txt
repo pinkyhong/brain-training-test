@@ -14,3 +14,19 @@
 625	Easy is a hexagon with 6 pieces, medium a big triangle with 8, hard a hexagon with 10. Fastest time wins.
 626	Rotate pieces to fill the board with colored triangles
 627	6 / 8 / 10 pieces
+628	Stack Match
+629	Tile {n}
+630	Tray
+631	Tray full
+632	{n} tiles left · Time {t}
+633	3 layers · 45 tiles
+634	4 layers · 60 tiles
+635	5 layers · 90 tiles
+636	Tap stacked tiles into the 7-slot tray; three matching symbols clear automatically. Fill the tray without a match and you lose. Three difficulties, fastest time wins.
+637	Match three of a kind
+638	Covered tiles are dimmed
+639	Only 7 tray slots
+640	Only bright (uncovered) tiles can be tapped into the tray. Three matching symbols in the tray clear automatically.
+641	Upper tiles cover lower ones. Clear what is on top and the tiles below light up.
+642	If the tray fills up with no match, the run ends. Look first and prioritize matching what is already in the tray.
+643	Tap bright tiles into the tray; three matching symbols clear automatically

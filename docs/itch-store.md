@@ -95,7 +95,7 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, time-atta
 
 ## 3. 中文对照（自查用，不必上传）
 
-- **一句话**：17 款脑力小游戏装在一个网页里，免安装免注册，手机打开就能玩。
+- **一句话**：18 款脑力小游戏装在一个网页里，免安装免注册，手机打开就能玩。
 - **对标**：同类里最常被拿来比的是 Human Benchmark（33 项测试但 33 个页面、需注册才能发挑战）。本作是 17 项同页零加载 + 免注册发挑战码。
 - **每日一题**：每天全球同一题，日期（UTC）同时决定「玩哪款」和「哪套题」，两人在不同国家打开是同一张盘。
 - **挑战码**：打完生成短码，发给朋友，对方载入同一张盘比时间比分数。纯本地编码，飞机上也能玩。
@@ -112,7 +112,7 @@ brain-training, puzzle, memory, math, daily-challenge, mobile, casual, time-atta
 | --- | --- | --- | --- | --- |
 | 封面 Cover | `docs/itch/cover-630x500.png` | 630×500 | 羊头 logo + 英文标题 + 六个游戏图标 + 四个卖点胶囊 | ✅ |
 | 封面（高清备用） | `docs/itch/cover-1260x1000.png` | 1260×1000 | 同上 2 倍图，itch 接受大图，缩放更锐 | ✅ |
-| 截图 1 | `docs/itch/shot-1-hub.png` | 1280×720 | 首页：今日一题 + 17 款游戏入口 | ✅ |
+| 截图 1 | `docs/itch/shot-1-hub.png` | 1280×720 | 首页：今日一题 + 18 款游戏入口 | ✅ |
 | 截图 2 | `docs/itch/shot-2-cube.png` | 1280×720 | 数立方体对局（3D 堆叠，视觉最强） | ✅ |
 | 截图 3 | `docs/itch/shot-3-combo.png` | 1280×720 | 速算连击 ×7 + 绿色判定 | ✅ |
 | 截图 4 | `docs/itch/shot-4-win.png` | 1280×720 | 结算页：撒花 + 题号 + 分享按钮 | ✅ |

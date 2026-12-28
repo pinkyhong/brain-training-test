@@ -2,7 +2,7 @@
 // 检查项：内容水平居中(左右边距差≤4px)、无水平滚动溢出、卡片完全在视口内、HUD 不被遮挡
 const puppeteer = require('puppeteer-core');
 const { CHROME, BASE } = require('./env');
-const GAMES = ['reverse','memo','view','balance'];
+const GAMES = ['reverse','memo','view','balance','poly','stack'];
 const VIEWPORTS = [
   [412, 892, '竖屏412x892(标准)'],
   [360, 640, '竖屏360x640(小屏)'],

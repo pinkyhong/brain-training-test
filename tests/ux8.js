@@ -51,7 +51,7 @@ function ok(name, cond, extra) {
     const vals = Object.values(all);
     return { min: Math.min(...vals), max: Math.max(...vals), third: Math.max(...Object.values(cnt)) };
   });
-  ok('2.3 17 款分布均匀', rot.max / rot.min < 2, `全年 每款 ${rot.min}–${rot.max} 次（期望 64）`);
+  ok('2.3 18 款分布均匀', rot.max / rot.min < 2, `全年 每款 ${rot.min}–${rot.max} 次（期望 64）`);
   ok('2.3 第三项不再扎堆', rot.third <= 45, '单款最多占 ' + rot.third + '/365 天');
 
   // ---------- 2.1 答错揭晓 ----------

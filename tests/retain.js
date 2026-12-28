@@ -33,7 +33,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   ok('成就列表出现进度条', ach.bars >= 3, String(ach.bars));
   ok('十局老兵显示 3 / 10', /3 \/ 10/.test(ach.txt), ach.txt.replace(/\s+/g, ' ').slice(0, 120));
-  ok('全能选手显示 1 / 17', /1 \/ 17/.test(ach.txt), ach.txt.replace(/\s+/g, ' ').slice(0, 200));
+  ok('全能选手显示 1 / 18', /1 \/ 18/.test(ach.txt), ach.txt.replace(/\s+/g, ' ').slice(0, 200));
 
   // ---- 2 记录页近 5 次平均 + 趋势 ----
   const rec = await p.evaluate(() => {

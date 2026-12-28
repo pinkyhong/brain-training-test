@@ -30,7 +30,7 @@ function ok(name, cond, extra) {
       icoOk: !!(ico && ico.complete && ico.naturalWidth > 0),
     };
   });
-  ok('首页 17 张卡片', hub.cards === 17, String(hub.cards));
+  ok('首页 18 张卡片', hub.cards === 18, String(hub.cards));
   ok('三角拼图卡片与图标', hub.name === '三角拼图' && hub.icoOk, hub.name);
 
   await p.evaluate(() => ngDetail('poly'));

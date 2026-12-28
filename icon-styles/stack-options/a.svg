@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="gS0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F5EEFC"/></linearGradient>
+<filter id="fS0" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4D2E72" flood-opacity=".20"/></filter>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="28" fill="url(#gS0)"/>
+<rect x="2" y="2" width="96" height="96" rx="28" fill="none" stroke="#E1CEF7" stroke-width="2.5"/>
+<circle cx="24" cy="22" r="15" fill="#FFC93C" opacity=".15"/>
+<g filter="url(#fS0)">
+<rect x="16" y="46" width="40" height="40" rx="11" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="4.0" paint-order="stroke"/><rect x="30" y="32" width="40" height="40" rx="11" fill="#FF6B9D" stroke="#FFFFFF" stroke-width="4.0" paint-order="stroke"/><rect x="44" y="18" width="40" height="40" rx="11" fill="#FF9F1C" stroke="#FFFFFF" stroke-width="4.0" paint-order="stroke"/><polygon points="64.0,27.2 66.9,34.1 74.3,34.7 68.6,39.5 70.3,46.7 64.0,42.9 57.7,46.7 59.4,39.5 53.7,34.7 61.1,34.1" fill="#FFFFFF"/></g>
+</svg>
