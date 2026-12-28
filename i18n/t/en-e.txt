@@ -34,3 +34,5 @@
 645	Same board · same random layout, fastest time wins
 646	The code carries the same difficulty and seed; same board, fastest time wins
 647	The code carries the same difficulty and seed; same maze, fewest steps then fastest time wins
+648	 not cleared
+649	 (not cleared)

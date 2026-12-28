@@ -5,6 +5,7 @@
 const puppeteer = require('puppeteer-core');
 const { CHROME, BASE } = require('./env');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function closeP(p) { try { await p.browserContext().close(); } catch (e) { try { await p.close(); } catch (e2) {} } }
 
 let pass = 0, fail = 0;
 const fails = [];
@@ -274,11 +275,11 @@ async function finish(p, g, t) {
       ok('pkhost 失败弹失败卡而非「本局完成」', w.on && /卡槽|失败|没消/.test(w.text) && !/本局完成/.test(w.text), w.text.split('\n').slice(0, 2).join(' / '));
       ok('pkhost 失败不出挑战码', !/^#STAK-M-/.test(codeF) || !codeF, codeF);
 
-      // 铁人赛：失败按「已用时间 + 30 秒」罚时计入，避免快失败拿好成绩
+      // 铁人赛：卡槽满按实际用时计入本项（不罚时），但标记「未通关」，不算通关
       const H = await newPage(browser);
       await H.evaluate(() => {
         hideWin();
-        IRON.active = true; IRON.online = false; IRON.times = []; IRON.total = 0; IRON.idx = 0;
+        IRON.active = true; IRON.online = false; IRON.times = []; IRON.fails = []; IRON.total = 0; IRON.idx = 0;
         IRON.events = [{ key: 'stack', name: '叠叠消' }, { key: 'stack', name: '叠叠消' }];
         IRON.seeds = [1, 2];
         __BT.ngStart('stack', 'easy', 321, 'practice');
@@ -286,16 +287,27 @@ async function finish(p, g, t) {
       await sleep(350);
       await H.evaluate(() => { NG.startAt = Date.now() - 6000; NG.elapsed = 6; __BT.stackLose(); });
       await sleep(450);
-      const ir = await H.evaluate(() => ({ times: IRON.times.slice(), total: IRON.total, txt: document.getElementById('winCard').innerText.replace(/\n{2,}/g, '\n') }));
-      ok('铁人赛失败按 +30s 罚时计入本项', ir.times[0] === 36 && ir.total === 36, JSON.stringify(ir.times));
+      const ir = await H.evaluate(() => ({ times: IRON.times.slice(), fails: (IRON.fails || []).slice(), total: IRON.total, idx: IRON.idx, txt: document.getElementById('winCard').innerText.replace(/\n{2,}/g, '\n') }));
+      ok('铁人赛卡槽满按实际用时 6s 计入本项（不罚时）', ir.times[0] === 6 && ir.total === 6, JSON.stringify(ir.times));
+      ok('铁人赛卡槽满标记未通关', ir.fails[0] === true, JSON.stringify(ir.fails));
+      ok('铁人赛失败弹窗写「未通关」而不是「项完成」', /未通关/.test(ir.txt) && /00:06/.test(ir.txt) && !/项完成/.test(ir.txt), ir.txt.split('\n').slice(0, 2).join(' / '));
+      // 等自动进入第 2 项（含 2.8s 准备层）并通关，最终结算列表应给第 1 项标「未通关」
+      await sleep(1300 + 3200);
+      const irMid = await H.evaluate(() => ({ idx: IRON.idx, key: NG.key, screen: (document.querySelector('.screen.active') || {}).id || '' }));
+      ok('铁人赛失败后自动进入第 2 项', irMid.idx === 1 && irMid.key === 'stack' && irMid.screen === 'ngplay', JSON.stringify(irMid));
+      await H.evaluate(() => { NG.startAt = Date.now() - 4000; NG.elapsed = 4; __BT.stackSolve(); });
+      await sleep(1700);
+      const ir2 = await H.evaluate(() => ({ total: IRON.total, times: IRON.times.slice(), fails: (IRON.fails || []).slice(), txt: document.getElementById('winCard').innerText.replace(/\n{2,}/g, '\n') }));
+      ok('铁人赛两项累计 = 6 + 4 = 10s', ir2.total === 10 && ir2.times.length === 2 && ir2.fails[0] === true && !ir2.fails[1], JSON.stringify(ir2));
+      ok('铁人赛结算列表第 1 项标「未通关」、第 2 项正常', /（未通关）/.test(ir2.txt) && /00:10/.test(ir2.txt), ir2.txt.split('\n').slice(0, 4).join(' / '));
       await H.evaluate(() => { IRON.active = false; hideWin(); });
       earlyErrs.push(...F.__errs, ...G2.__errs, ...H.__errs);
-      await Promise.all([F, G2, H].map(p => p.close()));
+      await Promise.all([F, G2, H].map(closeP));
     }
 
     // 关掉前面章节的页面，避免它们以默认昵称出现在在线列表里被误选
     earlyErrs.push(...A.__errs, ...B.__errs, ...C.__errs, ...D.__errs, ...E.__errs);
-    await Promise.all([A, B, C, D, E].map(p => p.close()));
+    await Promise.all([A, B, C, D, E].map(closeP));
 
     // ---------- 5. 在线实时 PK（gpk） ----------
     console.log('\n[5] 在线实时 PK（双人 gpk）');
@@ -395,7 +407,8 @@ async function finish(p, g, t) {
     const errs = [...earlyErrs, ...PA.__errs, ...PB.__errs];
     ok('全流程无页面报错', errs.length === 0, errs.join(' || '));
 
-    await Promise.all([PA, PB].map(p => p.close()));
+    await Promise.all([PA, PB].map(closeP));
+    await sleep(600);
     if (g === 'stack') {
       // F/G2 在 if 块内定义，这里单独关
     }
