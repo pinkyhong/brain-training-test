@@ -285,6 +285,69 @@ function ok(name, cond, extra) {
   ok('N1 挑战码可解码且难度合法', !!win.dec && win.dec.key === 'stack' && win.dec.diff === 'easy', JSON.stringify(win.dec));
   ok('统一分享码解析为 stack', win.parsed && win.parsed.g === 'stack' && win.parsed.d === 'E', win.shareCode + ' ' + JSON.stringify(win.parsed));
 
+  // ---------- 结算延迟（三消 240ms + 260ms）竞态 ----------
+  // 完成态存档（三消已完成、结算未到）恢复后必须补走结算，不能停在「剩余 0」计时空转
+  const settleSave = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 889, 'practice'); await wait(100);
+    const m = NG.stack;
+    for (let i = 0; i < m.order.length; i++) {
+      __BT.stackPick(m.order[i]);
+      if ((i + 1) % 3 === 0) await wait(250);
+    }
+    let tick = 0; while (!m.done && tick++ < 100) await wait(10);
+    const saved = __BT.ngSaveData();
+    await wait(420); hideWin();
+    __BT.resumeNg(saved); await wait(360);
+    const wo = document.getElementById('winOverlay');
+    return {
+      savedBoard: saved.state.board.length, savedTray: saved.state.tray.length, savedCleared: saved.state.cleared,
+      solved: NG.solved, winOn: !!(wo && wo.classList.contains('on')), timerOn: !!NG.timer,
+      txt: wo ? wo.textContent.replace(/\s+/g, ' ').slice(0, 80) : '',
+    };
+  });
+  ok('完成态存档恢复后自动结算（不卡在剩余 0 空转）', settleSave.savedBoard === 0 && settleSave.savedTray === 0 && settleSave.savedCleared === 45 && settleSave.solved && settleSave.winOn && !settleSave.timerOn && /完成/.test(settleSave.txt), settleSave.txt);
+
+  // 结算延迟内换一局：旧定时器不能把新盘直接判通关
+  const settleSwap = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 890, 'practice'); await wait(100);
+    __BT.stackSolve(); await wait(50);
+    const done0 = NG.stack.done;
+    ngStart('stack', 'easy', 891, 'practice'); await wait(450);
+    return { done0, seed: NG.seed, cleared: NG.stack.cleared, total: NG.stack.total,
+      solved: NG.solved, winOn: document.getElementById('winOverlay').classList.contains('on') };
+  });
+  ok('结算延迟内换一局不被旧定时器误结算', settleSwap.done0 && settleSwap.seed === 891 && settleSwap.cleared === 0 && !settleSwap.solved && !settleSwap.winOn, JSON.stringify(settleSwap));
+
+  // 三消动画（240ms）内换一局：旧回调不能改新局盘面/卡槽
+  const lockSwap = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 892, 'practice'); await wait(100);
+    const ids = NG.stack.order.slice(0, 3);
+    ids.forEach(id => __BT.stackPick(id));
+    await wait(60);
+    const locked = NG.stack.lock;
+    ngStart('stack', 'easy', 893, 'practice'); await wait(360);
+    return { locked, seed: NG.seed, cleared: NG.stack.cleared, tray: NG.stack.tray.length,
+      total: NG.stack.total, left: NG.stack.tiles.filter(t => t.st === 0).length, solved: NG.solved };
+  });
+  ok('三消动画内换一局不影响新局', lockSwap.locked && lockSwap.seed === 893 && lockSwap.cleared === 0 && lockSwap.tray === 0 && lockSwap.left === 45 && !lockSwap.solved, JSON.stringify(lockSwap));
+
+  // 继续卡进度：卡槽里待消的块不算已消
+  const progTxt = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    __BT.ngStart('stack', 'easy', 894, 'practice'); await wait(80);
+    const m = NG.stack, ids = m.order.slice(0, 2);
+    ids.forEach(id => __BT.stackPick(id));
+    const d = __BT.ngSaveData();
+    return { tray: d.state.tray.length, cleared: d.state.cleared, text: saveProgressText('stack', d) };
+  });
+  ok('继续卡进度只算已消块（卡槽里的不算）', progTxt.tray === 2 && progTxt.cleared === 0 && /^0\//.test(progTxt.text), JSON.stringify(progTxt));
+
   // ---------- 教学 3 步 ----------
   const tut = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));

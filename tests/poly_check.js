@@ -177,6 +177,64 @@ function ok(name, cond, extra) {
   });
   ok('损坏存档回退为空盘', badSave === 0, String(badSave));
 
+  // ---------- 结算延迟（260ms）竞态：撤块 / 换一局 / 完成态存档恢复 ----------
+  const settle = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('poly', 'easy', 565, 'practice'); await wait(100);
+    __BT.polySolve(); await wait(40);
+    const m = NG.poly, idx = m.board.findIndex(x => x >= 0);
+    const rm = polyRemoveAt(idx);
+    polyBoardTap(idx);
+    const during = m.placedCount;
+    await wait(420);
+    return { rm, during, placed: m.placedCount, total: m.pieces.length, solved: NG.solved,
+      winOn: document.getElementById('winOverlay').classList.contains('on') };
+  });
+  ok('最后一块落下后 260ms 内不能撤块，正常结算', settle.rm === false && settle.during === 6 && settle.placed === 6 && settle.solved && settle.winOn, JSON.stringify(settle));
+
+  const swap = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('poly', 'easy', 566, 'practice'); await wait(100);
+    __BT.polySolve(); await wait(40);
+    ngStart('poly', 'easy', 567, 'practice');
+    const m2 = NG.poly; await wait(450);
+    return { seed: NG.seed, placed: m2.placedCount, total: m2.pieces.length, solved: NG.solved,
+      winOn: document.getElementById('winOverlay').classList.contains('on') };
+  });
+  ok('结算延迟内换一局不被旧定时器误结算', swap.seed === 567 && swap.placed === 0 && !swap.solved && !swap.winOn, JSON.stringify(swap));
+
+  const doneSave = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('poly', 'easy', 568, 'practice'); await wait(100);
+    __BT.polySolve(); await wait(40);
+    const saved = __BT.ngSaveData();
+    await wait(420); hideWin();
+    __BT.resumeNg(saved); await wait(300);
+    const wo = document.getElementById('winOverlay');
+    return { solved: NG.solved, placed: NG.poly.placedCount, winOn: !!(wo && wo.classList.contains('on')), timerOn: !!NG.timer,
+      txt: wo ? wo.textContent.replace(/\s+/g, ' ').slice(0, 60) : '' };
+  });
+  ok('完成态存档恢复后自动结算（不卡在剩余 0 空转）', doneSave.solved && doneSave.placed === 6 && doneSave.winOn && !doneSave.timerOn && /完成/.test(doneSave.txt), doneSave.txt);
+
+  // 拖拽途中换一局：浮块不残留、不把落点带进新盘
+  const dg0 = await p.evaluate(() => {
+    hideWin();
+    __BT.ngStart('poly', 'easy', 569, 'practice');
+    const r = document.querySelector('[data-polypc="0"]').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await wait(120);
+  await p.mouse.move(dg0.x, dg0.y); await p.mouse.down();
+  await p.mouse.move(dg0.x + 24, dg0.y + 70, { steps: 6 });
+  const ghostMid = await p.evaluate(() => !!document.querySelector('.poly-drag-ghost'));
+  await p.evaluate(() => ngStart('poly', 'easy', 570, 'practice'));
+  await p.mouse.up(); await wait(150);
+  const ghostAfter = await p.evaluate(() => ({ ghost: !!document.querySelector('.poly-drag-ghost'), placed: NG.poly.placedCount, hover: NG.poly.hover, dragId: NG.poly.dragId, seed: NG.seed }));
+  ok('拖拽途中换一局不残留浮块、不误落子', ghostMid && !ghostAfter.ghost && ghostAfter.placed === 0 && ghostAfter.hover === -1 && ghostAfter.seed === 570, JSON.stringify(ghostAfter));
+
   // ---------- 通关结算 + PB + 挑战码 ----------
   const win = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));

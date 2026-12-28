@@ -9540,8 +9540,16 @@ function polyRender(){
     +'</div></div>';
 }
 function polyAfterPlace(){
-  var m=NG.poly;
-  if(m.placedCount>=m.pieces.length&&!m.done){ m.done=true; setTimeout(function(){ if(NG.key==='poly'&&!NG.solved) ngFinish(); },260); }
+  var m=NG.poly; if(!m||!m.pieces||m.done) return;
+  if(m.placedCount<m.pieces.length) return;
+  m.done=true;
+  /* 260ms 结算延迟内必须校验还是同一局：原来只判 NG.key/NG.solved，
+     延迟内点「换一局」会让旧定时器把刚开的新盘直接判通关 */
+  setTimeout(function(){
+    if(NG.key!=='poly'||NG.poly!==m||NG.solved) return;
+    if(!m.done||m.placedCount<m.pieces.length) return;
+    ngFinish();
+  },260);
 }
 /* 调试 / 验证用：按生成时的解把盘面一次拼满 */
 function polySolve(){
@@ -9557,7 +9565,7 @@ function polySolve(){
 }
 function polyPlaceAt(id, idx, preferCell){
   if(NG.key!=='poly'||NG.lock||NG.solved) return false;
-  var m=NG.poly; if(!m||!m.pieces) return false;
+  var m=NG.poly; if(!m||!m.pieces||m.done) return false;
   var pl=polyFindPlace(id, idx, preferCell); if(!pl) return false;
   var p=m.pieces[id]; if(!p||p.placed) return false;
   pl.idxs.forEach(function(ci){ m.board[ci]=id; });
@@ -9570,6 +9578,7 @@ function polyInvalid(){ try{ SFX.bad(); HAPTIC.err(); }catch(e){} }
 function polySelect(id){
   if(NG.key!=='poly'||NG.lock||NG.solved) return;
   var m=NG.poly; if(!m||!m.pieces) return;
+  if(m.done) return;
   var p=m.pieces[id]; if(!p||p.placed) return;
   m.selected=(m.selected===id)?-1:id; m.preview=null;
   try{ SFX.tap(); }catch(e){}
@@ -9578,6 +9587,7 @@ function polySelect(id){
 function polyRotate(){
   if(NG.key!=='poly'||NG.lock||NG.solved) return;
   var m=NG.poly; if(!m||!m.pieces) return;
+  if(m.done) return;
   if(m.selected<0){ toast(btTr('先选一块拼图')); return; }
   var p=m.pieces[m.selected]; if(!p||p.placed) return;
   p.rot=(p.rot+1)%6;
@@ -9587,6 +9597,8 @@ function polyRotate(){
 function polyRemoveAt(idx){
   if(NG.key!=='poly'||NG.lock||NG.solved) return false;
   var m=NG.poly; if(!m||!m.pieces) return false;
+  /* 最后一块落下后的 260ms 结算延迟里不允许撤块：原来能撤掉还照样判通关（5/6 块也弹完成） */
+  if(m.done) return false;
   var pid=m.board[idx]; if(pid<0) return false;
   var p=m.pieces[pid]; if(!p) return false;
   (p.cells||[]).forEach(function(c){ var ci=m.cellIndex[polyKey(c)]; if(ci!==undefined) m.board[ci]=-1; });
@@ -9599,6 +9611,7 @@ function polyRemoveAt(idx){
 function polyBoardTap(idx){
   if(NG.key!=='poly'||NG.lock||NG.solved) return;
   var m=NG.poly; if(!m||!m.pieces) return;
+  if(m.done) return;
   if(m.board[idx]>=0){ polyRemoveAt(idx); return; }
   if(m.selected<0){ toast(btTr('先选一块拼图')); return; }
   if(!polyPlaceAt(m.selected, idx, null)) polyInvalid();
@@ -9789,7 +9802,11 @@ function stackPick(id){
       m.tray=left; m.cleared+=removed; m.matchType=-1; m.lock=false;
       if(m.cleared>=m.total){
         m.done=true; ngRender(); $('#ngHud').innerHTML=ngHud();
-        setTimeout(function(){ if(NG.key==='stack'&&!NG.solved) ngFinish(); },260);
+        setTimeout(function(){
+          if(NG.key!=='stack'||NG.stack!==m||NG.solved) return;
+          if(!m.done||m.cleared<m.total) return;
+          ngFinish();
+        },260);
         return;
       }
       /* 兜底：盘面已经没有可点的块、卡槽里还剩对不上的块（正常打不出来，防坏存档/异常状态卡死） */
@@ -9811,7 +9828,11 @@ function stackSolve(){
   for(var i=0;i<m.tiles.length;i++) m.tiles[i].st=2;
   m.tray=[]; m.cleared=m.total; m.matchType=-1; m.lock=false; m.done=true;
   ngRender(); $('#ngHud').innerHTML=ngHud();
-  setTimeout(function(){ if(NG.key==='stack'&&!NG.solved) ngFinish(); },260);
+  setTimeout(function(){
+    if(NG.key!=='stack'||NG.stack!==m||NG.solved) return;
+    if(!m.done||m.cleared<m.total) return;
+    ngFinish();
+  },260);
 }
 function stackTutSVG(kind){
   var box='width:46px;height:46px;border-radius:12px;background:linear-gradient(155deg,#FFFFFF,#FFF6FB);box-shadow:inset 0 -3px 0 rgba(155,93,229,.14),0 4px 9px rgba(90,70,140,.16);display:inline-flex;align-items:center;justify-content:center;padding:5px;box-sizing:border-box;';
@@ -10220,7 +10241,7 @@ function ngPlayed(){ if(NG.key==='maze') return !!(NG.maze&&NG.maze.steps>0); if
 function saveNg(force){ if(!practiceSaveOK(NG.mode)||NG.solved||!NG.startAt) return; if(!force&&!ngPlayed()) return; saveProgress(NG.key,ngSaveData()); }
 function resumeNg(d){
   NG.key=d.key; NG.diff=d.diff; NG.mode='practice'; NG.seed=d.seed>>>0; NG.solved=false; NG.lock=false; NG.elapsed=d.elapsed||0; NG.remaining=d.remaining||0; NG.startAt=Date.now()-(NG.elapsed*1000);
-  var cfg=NG_CFG[d.key], st=d.state;
+  var cfg=NG_CFG[d.key], st=d.state, autoFinish=null;
   if(d.key==='math'){ NG.math={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,qIndex:st.qIndex,total:cfg.total,rng:mulberry32(NG.seed)}; if(st.rngState!==undefined&&st.rngState!==null) NG.math.rng.setState(st.rngState); ngRender(); }
   else if(d.key==='stroop'){ NG.stroop={score:st.score,combo:st.combo,maxCombo:st.maxCombo,correct:st.correct,wrong:st.wrong,current:st.current,qIndex:st.qIndex||1,total:cfg.total,rng:mulberry32(NG.seed)}; if(st.rngState!==undefined&&st.rngState!==null) NG.stroop.rng.setState(st.rngState); ngRender(); }
   else if(d.key==='pattern'){ NG.pattern={qIndex:st.qIndex,total:st.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState!==undefined&&st.rngState!==null) NG.pattern.rng.setState(st.rngState); ngRender(); }
@@ -10254,6 +10275,16 @@ function resumeNg(d){
       }
     }
     pm.moves=isFinite(sp.moves)?Math.max(0,Math.floor(sp.moves)):pm.placedCount;
+    /* 存档落在最后一块落下后的 260ms 结算延迟里：盘面已拼满却没有结算，
+       恢复后直接补走结算，否则剩余 0/N 计时一直涨只能退出 */
+    if(pm.pieces.length>0&&pm.placedCount>=pm.pieces.length){
+      pm.done=true;
+      autoFinish=function(){
+        if(NG.key!=='poly'||NG.poly!==pm||NG.solved) return;
+        if(!pm.done||pm.placedCount<pm.pieces.length) return;
+        ngFinish();
+      };
+    }
     ngRender();
   }
   else if(d.key==='stack'){
@@ -10306,6 +10337,15 @@ function resumeNg(d){
         for(si=0;si<sk.tiles.length;si++) if(sk.tiles[si].st===0) leftOn++;
         if(sk.tray.length>=7) skDead='卡槽满了';
         else if(leftOn===0&&sk.tray.length>0) skDead='未通关';
+        /* 反过来：盘面已清空、卡槽也空了（存档落在三消完成后的 260ms 结算延迟里）→ 补走结算 */
+        else if(leftOn===0&&sk.tray.length===0&&sk.total>0&&sk.cleared>=sk.total){
+          sk.done=true;
+          autoFinish=function(){
+            if(NG.key!=='stack'||NG.stack!==sk||NG.solved) return;
+            if(!sk.done||sk.cleared<sk.total) return;
+            ngFinish();
+          };
+        }
       }
     }
     sk.moves=isFinite(ssp.moves)?Math.max(0,Math.floor(ssp.moves)):0;
@@ -10316,6 +10356,7 @@ function resumeNg(d){
   else { NG.maze={n:st.n,cells:st.cells,pos:st.pos,goal:st.goal,steps:st.steps}; ngRender(); }
   $('#ngLabel').textContent='练习 · '+ngDiffLabel()+' · 已保存'; $('#ngRoom').textContent='题号 '+NG.seed.toString(36).toUpperCase();
   show('ngplay'); ngStartTimer(); saveNg();
+  if(autoFinish) setTimeout(autoFinish,80);
 }
 function ngPkOpen(key,diff){
   NG.key=key||NG.key; var cfg=ngCfg();
@@ -10348,27 +10389,32 @@ document.addEventListener('click', function(e){
 (function(){
   var stage=document.getElementById('ngStage'); if(!stage) return;
   var dg=null;
+  function killGhost(){ if(dg&&dg.ghost&&dg.ghost.parentNode) dg.ghost.parentNode.removeChild(dg.ghost); }
+  function cancelDrag(){ killGhost(); dg=null; }
   function unitPx(){
     var svg=document.querySelector('#ngStage .poly-board'); var m=NG.poly;
     if(!svg||!m) return 40;
     var r=svg.getBoundingClientRect(); return r.width/(m.geom.w||1);
   }
   stage.addEventListener('pointerdown', function(e){
-    if(NG.key!=='poly'||!NG.poly||!NG.poly.pieces) return;
+    if(NG.key!=='poly'||NG.lock||NG.solved||!NG.poly||!NG.poly.pieces) return;
     if(e.button!==undefined&&e.button!==0) return;
     var pc=e.target&&e.target.closest?e.target.closest('[data-polypc]'):null; if(!pc) return;
-    var id=+pc.getAttribute('data-polypc'), m=NG.poly, p=m.pieces[id]; if(!p||p.placed) return;
+    var id=+pc.getAttribute('data-polypc'), m=NG.poly, p=m.pieces[id]; if(!p||p.placed||m.done) return;
+    if(dg) cancelDrag();
     var geom=polyPieceGeom(p), svg=pc.querySelector('svg'); if(!svg) return;
     var r=svg.getBoundingClientRect();
     var vx=(e.clientX-r.left)/(r.width||1)*geom.w, vy=(e.clientY-r.top)/(r.height||1)*geom.h;
     var grab=0, bd=1e18;
     geom.centers.forEach(function(c,i){ var dx=c[0]-vx, dy=c[1]-vy, d=dx*dx+dy*dy; if(d<bd){ bd=d; grab=i; } });
-    dg={id:id, x0:e.clientX, y0:e.clientY, grab:grab, moved:false, ptr:e.pointerId, ghost:null, unit:unitPx(), geom:geom, pc:pc};
+    dg={id:id, x0:e.clientX, y0:e.clientY, grab:grab, moved:false, ptr:e.pointerId, ghost:null, unit:unitPx(), geom:geom, pc:pc, model:m};
     try{ pc.setPointerCapture(e.pointerId); }catch(err){}
   });
   stage.addEventListener('pointermove', function(e){
     if(!dg||(e.pointerId!==undefined&&e.pointerId!==dg.ptr)) return;
-    var m=NG.poly; if(!m||NG.key!=='poly') return;
+    /* 拖拽途中换了一局 / 离开对局：收起浮块，别把拖拽状态带进新盘 */
+    if(NG.key!=='poly'||!NG.poly||NG.poly!==dg.model){ cancelDrag(); return; }
+    var m=NG.poly;
     var dx=e.clientX-dg.x0, dy=e.clientY-dg.y0;
     if(!dg.moved){
       if(dx*dx+dy*dy<36) return;
@@ -10398,8 +10444,11 @@ document.addEventListener('click', function(e){
     var d=dg; dg=null;
     var m=NG.poly;
     if(d.ghost&&d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if(d.model&&d.model!==m){ d.model.hover=-1; d.model.preview=null; d.model.dragId=null; }
     if(!d.moved) return;
-    if(m&&NG.key==='poly'){
+    if(m&&m===d.model&&NG.key==='poly'){
+      /* 结算延迟 / 锁定 / 已结算时松手不落子 */
+      if(NG.lock||NG.solved||m.done){ m.hover=-1; m.preview=null; m.dragId=null; ngRender(); return; }
       var pl=m.preview, ok=false;
       if(pl&&NG.poly===m){
         var p=m.pieces[d.id];
@@ -10417,6 +10466,9 @@ document.addEventListener('click', function(e){
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
+  /* 落点元素可能已被重绘/替换（换一局、切屏）：在 window 上兜底收尾，避免浮块挂在页面上 */
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 })();
 document.addEventListener('keydown', function(e){
   if(NG.key==='poly'&&(e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
@@ -10674,7 +10726,7 @@ function saveProgressText(k,d){
   var st=d.state||{};
   if(st.total&&st.qIndex) return st.qIndex+'/'+st.total;
   if(k==='poly'&&st.total) return (st.placed||0)+'/'+st.total;
-  if(k==='stack'&&st.total) return (st.total-(st.board?st.board.length:st.total))+'/'+st.total;
+  if(k==='stack'&&st.total) return Math.max(0,(st.total-(st.board?st.board.length:st.total)-(st.tray?st.tray.length:0)))+'/'+st.total;
   if(k==='flash'&&isFinite(d.q)) return d.q+'/8';
   if(k==='schulte'&&isFinite(d.next)&&d.next>1) return (d.next-1)+'/'+(d.total||25);
   if(k==='memory'&&isFinite(d.matched)) return d.matched+'/'+(d.pairs||3);
@@ -10816,7 +10868,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.52';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.53';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -11361,7 +11413,7 @@ window.__BT.polyInit=polyInit; window.__BT.polyPlaceAt=polyPlaceAt; window.__BT.
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.52'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.53'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
