@@ -139,6 +139,56 @@ function ok(name, cond, extra) {
   ok('第 3 块触发三消动画并清除', triple.matchCls === 3 && triple.tray === 0 && triple.cleared === 3, JSON.stringify(triple));
   ok('三消后 HUD 剩余 42/45', /剩余\s*42\s*\/\s*45/.test(triple.hud), triple.hud);
 
+  // ---------- 三消动画 240ms 内连点：第 4 块必须被忽略（防止 cleared 变成 4 的倍数错乱 → 死局） ----------
+  const rapid = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 3062856911, 'practice'); await wait(120);
+    const m = NG.stack;
+    // 全部改成同一图案，模拟玩家在 240ms 动画里连点 4 块
+    m.tiles.forEach(t => { t.type = 0; });
+    let picked = 0;
+    for (let i = 0; i < m.tiles.length && picked < 4; i++) {
+      if (__BT.stackFree(m, i)) { __BT.stackPick(i); picked++; }
+    }
+    const trayDuring = m.tray.length;
+    await wait(420);
+    return { picked, trayDuring, cleared: m.cleared, tray: m.tray.length, left: m.tiles.filter(t => t.st === 0).length };
+  });
+  ok('三消动画内连点第 4 块被忽略', rapid.trayDuring === 3 && rapid.cleared === 3 && rapid.tray === 0 && rapid.left === 42, JSON.stringify(rapid));
+
+  // ---------- 动画中存档 → 恢复时自动补消卡槽里的 3 个同款；死局存档 → 弹未通关 ----------
+  const midSave = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 777, 'practice'); await wait(120);
+    const m = NG.stack, ids = m.order.slice(0, 3);
+    ids.forEach(id => __BT.stackPick(id));
+    const saved = __BT.ngSaveData();
+    await wait(400);
+    __BT.resumeNg(saved); await wait(200);
+    const m2 = NG.stack;
+    return { tray: m2.tray.length, cleared: m2.cleared, left: m2.tiles.filter(t => t.st === 0).length };
+  });
+  ok('动画中存档恢复后自动补消卡槽三连', midSave.tray === 0 && midSave.cleared === 3 && midSave.left === 42, JSON.stringify(midSave));
+  const deadSave = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    hideWin();
+    __BT.ngStart('stack', 'easy', 888, 'practice'); await wait(120);
+    const dead = __BT.ngSaveData();
+    dead.state.board = []; dead.state.tray = [0, 1, 2]; dead.state.cleared = 42; dead.state.moves = 10;
+    __BT.resumeNg(dead); await wait(320);
+    const wo = document.getElementById('winOverlay');
+    return {
+      solved: NG.solved,
+      winOn: !!(wo && wo.classList.contains('on')),
+      txt: wo ? wo.textContent.replace(/\s+/g, ' ').slice(0, 140) : '',
+      share: wo ? /分享/.test(wo.textContent) : false,
+      saved: !!localStorage.getItem('bt_save_stack'),
+    };
+  });
+  ok('死局存档恢复 → 弹「未通关」失败卡且没有分享按钮', deadSave.solved && deadSave.winOn && /未通关/.test(deadSave.txt) && /还剩 3 块没消掉/.test(deadSave.txt) && !deadSave.share, deadSave.txt.slice(0, 80));
+
   // ---------- 存档 / 恢复 ----------
   const sr = await p.evaluate(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));

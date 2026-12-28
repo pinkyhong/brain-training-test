@@ -9721,11 +9721,12 @@ function stackBad(id){
   var el=document.querySelector('#ngStage [data-stktile="'+id+'"]');
   if(el){ el.classList.add('bad'); setTimeout(function(){ if(el.parentNode) el.classList.remove('bad'); },300); }
 }
-function stackLose(){
+function stackLose(loseTitle){
   var m=NG.stack; if(!m||m.failed) return;
   m.failed=true; NG.lock=false;
   try{ SFX.bad(); HAPTIC.err(); }catch(e){}
   var t=Math.floor(NG.elapsed||0);
+  var loseName=btTr(loseTitle||'卡槽满了');
   var failSub=btTr('还剩 {n} 块没消掉 · 用时 {t}').replace('{n}',String(m.total-m.cleared)).replace('{t}',fmtTime(t));
   /* 在线实时 PK：未通关也要上报（带 failed 标记），名次排在通关者之后 */
   if(window.BT_RT&&BT_RT.gpkActive()){
@@ -9740,7 +9741,7 @@ function stackLose(){
     var pkOp=NG.pk, pkHost=(NG.mode==='pkhost'), pkMode=NG.mode;
     try{ clearProgress(NG.key); }catch(e){}
     ngRender(); $('#ngHud').innerHTML=ngHud();
-    showWin('😵', btTr('卡槽满了'), failSub,
+    showWin('😵', loseName, failSub,
       [{t:pkHost?'再来一局':'再挑战一次',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,pkHost?rndSeed():NG.seed,pkMode,pkHost?null:pkOp); }},
        {t:'返回',fn:function(){ hideWin(); show('ngpk'); }}],
       {noDaily:true,noShare:true,sad:true});
@@ -9756,7 +9757,7 @@ function stackLose(){
   try{ clearProgress(NG.key); }catch(e){}
   try{ BT_CODE.set(NG.key,NG.diff,NG.seed,t); }catch(e2){}
   ngRender(); $('#ngHud').innerHTML=ngHud();
-  showWin('😵', btTr('卡槽满了'), failSub,
+  showWin('😵', loseName, failSub,
     [{t:'再来一局',p:true,fn:function(){ hideWin(); ngStart(NG.key,NG.diff,rndSeed()); }},
      {t:'返回',fn:function(){ hideWin(); show('ngdetail'); }}],
     {noDaily:true,noShare:true,sad:true});
@@ -9764,6 +9765,9 @@ function stackLose(){
 function stackPick(id){
   if(NG.key!=='stack'||NG.lock||NG.solved) return;
   var m=NG.stack; if(!m||!m.tiles) return;
+  /* 三消动画的 240ms 里也锁住：原来只锁 NG.lock，连点第 4 块会多排一次消除，
+     把 cleared 加成 4 这样不是 3 的倍数，最后盘面空了还剩对不上的块，卡死 */
+  if(m.lock||m.done||m.failed) return;
   var t=m.tiles[id]; if(!t||t.st!==0) return;
   if(!stackFree(m,id)){ stackBad(id); return; }
   t.st=1; m.tray.push(id); m.moves++;
@@ -9788,6 +9792,10 @@ function stackPick(id){
         setTimeout(function(){ if(NG.key==='stack'&&!NG.solved) ngFinish(); },260);
         return;
       }
+      /* 兜底：盘面已经没有可点的块、卡槽里还剩对不上的块（正常打不出来，防坏存档/异常状态卡死） */
+      var leftOn=0;
+      for(var q=0;q<m.tiles.length;q++) if(m.tiles[q].st===0) leftOn++;
+      if(leftOn===0&&m.tray.length>0){ ngRender(); $('#ngHud').innerHTML=ngHud(); stackLose('未通关'); return; }
       ngRender(); $('#ngHud').innerHTML=ngHud(); saveNg();
     },240);
     return;
@@ -10250,7 +10258,7 @@ function resumeNg(d){
   }
   else if(d.key==='stack'){
     NG.stack=stackInit(d.diff,NG.seed);
-    var sk=NG.stack, ssp=st||{};
+    var sk=NG.stack, ssp=st||{}, skDead='';
     if(ssp.board&&ssp.board.length<=sk.tiles.length&&ssp.tray&&ssp.tray.length<=7){
       var onb={}, ont={}, okb=true, si, sid, ti, tid;
       for(si=0;si<ssp.board.length;si++){
@@ -10274,10 +10282,35 @@ function resumeNg(d){
         }
         sk.tray=ssp.tray.map(function(x){ return +x; });
         sk.cleared=Math.max(0,sk.total-onCnt-sk.tray.length);
+        /* 存档可能落在三消动画的 240ms 里：卡槽里留着 3 个同款没消掉，恢复时先补消 */
+        var norm=true, guard=0;
+        while(norm&&guard++<8){
+          norm=false;
+          var tcnt={}, ti2, tk;
+          for(ti2=0;ti2<sk.tray.length;ti2++){ var ty=sk.tiles[sk.tray[ti2]].type; tcnt[ty]=(tcnt[ty]||0)+1; }
+          for(tk in tcnt){
+            if(tcnt[tk]>=3){
+              var need=3, nt=[];
+              for(ti2=0;ti2<sk.tray.length;ti2++){
+                var tid2=sk.tray[ti2];
+                if(need>0&&sk.tiles[tid2].type===+tk){ sk.tiles[tid2].st=2; need--; sk.cleared++; }
+                else nt.push(tid2);
+              }
+              sk.tray=nt; norm=true; break;
+            }
+          }
+        }
+        /* 旧版连点 bug 留下的死局存档：盘面已空但卡槽还剩对不上的块 → 按未通关处理，
+           不让玩家卡在计时一直涨、只能退出的画面 */
+        var leftOn=0;
+        for(si=0;si<sk.tiles.length;si++) if(sk.tiles[si].st===0) leftOn++;
+        if(sk.tray.length>=7) skDead='卡槽满了';
+        else if(leftOn===0&&sk.tray.length>0) skDead='未通关';
       }
     }
     sk.moves=isFinite(ssp.moves)?Math.max(0,Math.floor(ssp.moves)):0;
     ngRender();
+    if(skDead) setTimeout(function(){ if(NG.key==='stack'&&NG.stack===sk&&!NG.solved) stackLose(skDead); },30);
   }
   else if(st.rngState!==undefined&&st.rngState!==null){ NG[d.key]={qIndex:st.qIndex,total:st.total||cfg.total,correct:st.correct,wrong:st.wrong,current:st.current,rng:mulberry32(NG.seed)}; if(st.rngState!==undefined&&st.rngState!==null) NG[d.key].rng.setState(st.rngState); if(NG[d.key].current&&NG[d.key].current.phase==='show'){ ngRender(); ngShowTimer(NG[d.key]); } else ngRender(); }
   else { NG.maze={n:st.n,cells:st.cells,pos:st.pos,goal:st.goal,steps:st.steps}; ngRender(); }
@@ -10783,7 +10816,7 @@ var ABOUT=(function(){
   }
   function open(){
     ensure();
-    var T=t(), ver=window.BT_WEB_VER||'1.2.51';
+    var T=t(), ver=window.BT_WEB_VER||'1.2.52';
     ov.querySelector('#abTtl').textContent=T.title;
     ov.querySelector('#abFb').textContent=T.fb;
     ov.querySelector('#abClose').textContent=T.close;
@@ -11328,7 +11361,7 @@ window.__BT.polyInit=polyInit; window.__BT.polyPlaceAt=polyPlaceAt; window.__BT.
    版本清单 version.json 只描述 App 安装包（不含 web 字段），主用 Cloudflare Pages（国内最快），
    失败退回 GitHub Pages；APK 下载同样走 CF 中转，避免 GitHub Release 直链在国内很慢。 */
 (function(){
-  var WEB_VER='1.2.51'; window.BT_WEB_VER = WEB_VER;
+  var WEB_VER='1.2.52'; window.BT_WEB_VER = WEB_VER;
   var APK_URL='https://brain-training-cn.pages.dev/brain-training.apk';
   var APK_OLD='https://brain-training-cn.pages.dev/brain-training-legacy.apk';
   /* 设备新旧识别：壳注入真实 API level（window.BT_ANDROID_API）；
