@@ -30,3 +30,7 @@
 641	Upper tiles cover lower ones. Clear what is on top and the tiles below light up.
 642	If the tray fills up with no match, the run ends. Look first and prioritize matching what is already in the tray.
 643	Tap bright tiles into the tray; three matching symbols clear automatically
+644	Not cleared
+645	Same board · same random layout, fastest time wins
+646	The code carries the same difficulty and seed; same board, fastest time wins
+647	The code carries the same difficulty and seed; same maze, fewest steps then fastest time wins
