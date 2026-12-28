@@ -1,6 +1,6 @@
 # 多巴胺脑力锻炼营 · Dopamine Brain Gym
 
-![games](https://img.shields.io/badge/games-16-ffc9de?style=flat-square)
+![games](https://img.shields.io/badge/games-17-ffc9de?style=flat-square)
 ![i18n](https://img.shields.io/badge/i18n-%E7%AE%80%C2%B7%E7%B9%81%C2%B7EN%C2%B7%E6%97%A5-c0a9ff?style=flat-square)
 ![build](https://img.shields.io/badge/build-none%20%C2%B7%20single%20file-9ad0f5?style=flat-square)
 [![apk](https://img.shields.io/github/v/release/pinkyhong/brain-training?style=flat-square&label=APK&color=ffd43b)](https://github.com/pinkyhong/brain-training/releases/latest)
@@ -10,16 +10,16 @@
 
 **▶ 生产站**：https://pinkyhong.github.io/brain-training/ 　　**🧪 测试站**：https://pinkyhong.github.io/brain-training-test/ 　　**📦 下载 APK**：[Releases](https://github.com/pinkyhong/brain-training/releases/latest)
 
-纯前端单页脑力训练 PWA：16 款玩法、样式、图形与四语言词表全部内联在一个 `index.html` 里，零构建、打开即玩；成绩与存档只保存在本机浏览器。
+纯前端单页脑力训练 PWA：17 款玩法、样式、图形与四语言词表全部内联在一个 `index.html` 里，零构建、打开即玩；成绩与存档只保存在本机浏览器。
 
-**16 款玩法**：滑块归位 / 记忆配对 / 图形连连看 / 数字合成 / 舒尔特方格 / 快闪记忆 / 数独 / 速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰 / 数立方体 / 倒序复述 / 翻牌记忆 / 视角转换 / 重量天平。
+**17 款玩法**：滑块归位 / 记忆配对 / 图形连连看 / 数字合成 / 舒尔特方格 / 快闪记忆 / 数独 / 速算冲刺 / 迷宫逃脱 / 找规律 / 色词干扰 / 数立方体 / 倒序复述 / 翻牌记忆 / 视角转换 / 重量天平 / 三角拼图。
 
 - 四语言自动跟随系统：简体中文 / 繁體中文 / English / 日本語
 - 今日一题（全球同题）、每日 3 题、铁人三项·五项·八项、在线 PK、挑战码 / 深链、个人最佳与近 5 次趋势
-- 16 款均支持单机练习中途自动保存（对局页另有 💾 手动保存），首页「继续上一局」可恢复
+- 17 款均支持单机练习中途自动保存（对局页另有 💾 手动保存），首页「继续上一局」可恢复
 - 所有入口开局统一 3-2-1 准备层；准备等待不计入成绩，主动取消不写档
 - 桌面 / 手机 / 平板竖横屏自适应；含 44px 触控目标、焦点样式与屏幕阅读器标签，辅助小字对比度达 WCAG AA
-- 网页版 **v1.2.47**；在线功能依赖 `supabase.js` 与网络；APK 为 Android WebView 壳，资源走 Cloudflare Pages / GitHub Pages 下发（见 `HOT_UPDATE.md`）
+- 网页版 **v1.2.48**；在线功能依赖 `supabase.js` 与网络；APK 为 Android WebView 壳，资源走 Cloudflare Pages / GitHub Pages 下发（见 `HOT_UPDATE.md`）
 
 ## 参与开发
 

@@ -1,1 +1,16 @@
 612	On the easy side: our Hard ≈ a typical sudoku’s Medium
+613	Triangle Puzzle
+614	Puzzle piece {n}
+615	Pick a piece first
+616	Three difficulty levels
+617	Fit the pieces into the board
+618	Rotate the piece
+619	Fit all the colored triangle pieces into the board — pieces can be rotated. Three difficulty levels; faster is better.
+620	Hexagon · 6 pieces
+621	Hexagon · 10 pieces
+622	Big triangle · 8 pieces
+623	Tap a piece below to select it, then tap a triangle on the board to place it. Fill the board exactly to win.
+624	With a piece selected, tap Rotate or press R to turn it 60° at a time. Tap a placed piece to take it back.
+625	Easy is a hexagon with 6 pieces, medium a big triangle with 8, hard a hexagon with 10. Fastest time wins.
+626	Rotate pieces to fill the board with colored triangles
+627	6 / 8 / 10 pieces

@@ -92,10 +92,10 @@ const URL = process.env.BASE_URL || BASE;
 
   const fail = [];
   if (!out.itchClass) fail.push('ITCH 标记未生效（html 上没有 itch 类）');
-  if (out.cardCount !== 16) fail.push(`首页游戏卡片 ${out.cardCount} 个，应为 16`);
-  if (out.cardsVisible !== 16) fail.push(`可见卡片只有 ${out.cardsVisible} 个`);
+  if (out.cardCount !== 17) fail.push(`首页游戏卡片 ${out.cardCount} 个，应为 17`);
+  if (out.cardsVisible !== 17) fail.push(`可见卡片只有 ${out.cardsVisible} 个`);
   // 旧断言按「角标应整行隐藏」判定；现设计为 ::after 显示「练习 / 好友挑战码」（四语）
-  if (out.badgeVisible !== 16) fail.push(`角标可见 ${out.badgeVisible} 个，应为 16（itch 改为显示新文案，不再隐藏）`);
+  if (out.badgeVisible !== 17) fail.push(`角标可见 ${out.badgeVisible} 个，应为 17（itch 改为显示新文案，不再隐藏）`);
   if (!(out.badgeFs > 0)) fail.push('角标 ::after 未显示（字号为 0 或缺失）');
   var badgeOk = /练习 \/ 好友挑战码|練習 \/ 好友挑戰碼|Practice \/ Friend codes|練習 \/ フレンドコード/;
   if (!out.badgeTexts.length || out.badgeTexts.some(function(t){ return !badgeOk.test(t); }))
@@ -118,6 +118,6 @@ const URL = process.env.BASE_URL || BASE;
     fail.forEach(f => console.log('  - ' + f));
     process.exitCode = 1;
   } else {
-    console.log('\n✓ itch 包通过：16 卡片齐全、在线残留清零、无外部请求、可进对局');
+    console.log('\n✓ itch 包通过：17 卡片齐全、在线残留清零、无外部请求、可进对局');
   }
 })();

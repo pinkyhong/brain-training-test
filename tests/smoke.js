@@ -44,6 +44,9 @@ const { CHROME, BASE } = require('./env');   // Chrome 路径与地址由 env.js
     await wait(200);
     step('色词', () => { __BT.ngStart('stroop', 'easy', 123); });
     await wait(200);
+    step('三角拼图', () => { __BT.ngStart('poly', 'easy', 123); });
+    await wait(200);
+    step('三角拼图放置', () => { __BT.polySelect(0); const m=NG.poly; const idx=m.cellIndex[m.pieces[0].sol[0].join(',')]; if(!__BT.polyPlaceAt(0, idx, null)) throw new Error('放不下'); });
     step('铁人三项', () => { __BT.show('tri'); document.querySelector('[data-mode]') && null; });
     step('在线页', () => { __BT.show('online'); });
     step('回首页', () => { __BT.show('hub'); });

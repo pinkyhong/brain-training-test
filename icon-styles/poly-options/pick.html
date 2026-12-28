@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角拼图 · 图标 4 组候选</title>
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;padding:26px 20px 60px;background:#F7F4FD;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2E2049;}
+  h1{font-size:19px;margin:0 0 4px;letter-spacing:.3px;}
+  .sub{font-size:12.5px;color:#7A6C93;margin:0 0 22px;line-height:1.6;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px;}
+  .card{background:#fff;border-radius:20px;padding:18px 16px 14px;
+    box-shadow:0 8px 22px rgba(90,70,140,.09);display:flex;flex-direction:column;align-items:center;}
+  .big{width:126px;height:126px;}
+  .row{display:flex;align-items:flex-end;gap:22px;margin-top:14px;}
+  .sz{display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .sz img{display:block;}
+  .sz i{font-style:normal;font-size:10.5px;color:#9A8DB3;letter-spacing:.4px;}
+  .name{font-size:13.5px;font-weight:800;margin:15px 0 5px;color:#4B3A70;}
+  .desc{font-size:11.5px;line-height:1.55;color:#7A6C93;text-align:center;min-height:52px;}
+  .key{font-size:10.5px;font-weight:800;color:#B9A9D6;letter-spacing:1px;margin-top:2px;}
+  .scene{margin-top:30px;background:#fff;border-radius:20px;padding:20px 18px;
+    box-shadow:0 8px 22px rgba(90,70,140,.09);}
+  .scene h2{font-size:13.5px;margin:0 0 3px;color:#4B3A70;}
+  .scene p{font-size:11.5px;color:#7A6C93;margin:0 0 16px;}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-width:560px;}
+  .pcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+    background:linear-gradient(160deg,#FFFAFD,#F3EDFF);box-shadow:0 6px 14px rgba(90,70,140,.10);}
+  .pcard img{width:46px;height:46px;flex:0 0 auto;}
+  .pcard b{display:block;font-size:12.5px;color:#4B3A70;}
+  .pcard span{font-size:10.5px;color:#7A6C93;}
+</style>
+</head>
+<body>
+  <h1>「三角拼图」游戏图标 · 4 组候选</h1>
+  <p class="sub">
+    外壳与首页游戏图标同族（rx=28 底板 / 白→浅紫渐变 / 2.5px 描边 / 左上淡黄高光 / 同款投影），
+    主体只用品牌四色。<b>46px 与 32px 才是实际使用尺寸，先看这两个糊不糊。</b>
+  </p>
+  <div class="grid" id="grid"></div>
+  <div class="scene">
+    <h2>实际场景：放进首页游戏卡片</h2>
+    <p>卡片里图标显示为 46px，下面是四组候选并排的效果。</p>
+    <div class="cards" id="cards"></div>
+  </div>
+<script>
+const ITEMS = [["a", "A · 三色大三角", "四个小三角拼成一个大三角，最直白地表达「三角拼图」；中心黄块做视觉锚点"], ["b", "B · 六边形拼盘", "六个彩色三角围成一圈，对应简单/困难关的六边形盘面，缩到 32px 仍像一朵彩色花"], ["c", "C · 拼块 + 旋转箭头", "一块拼图加青色旋转箭头，直接说明「拼块可以转」，动感最强"], ["d", "D · 错位拼块", "三块三角错位堆叠成塔，像散落在托盘里的拼块，层次感更强"]];
+const grid = document.getElementById('grid');
+ITEMS.forEach(([k, name, desc]) => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML =
+    `<img class="big" src="${k}.svg" alt="">` +
+    `<div class="row">
+       <div class="sz"><img src="${k}.svg" width="46" height="46" alt=""><i>46px</i></div>
+       <div class="sz"><img src="${k}.svg" width="32" height="32" alt=""><i>32px</i></div>
+       <div class="sz"><img src="${k}.svg" width="24" height="24" alt=""><i>24px</i></div>
+     </div>` +
+    `<div class="name">${name}</div><div class="desc">${desc}</div>` +
+    `<div class="key">候选 ${k.toUpperCase()}</div>`;
+  grid.appendChild(d);
+});
+const cards = document.getElementById('cards');
+ITEMS.forEach(([k, name]) => {
+  const d = document.createElement('div');
+  d.className = 'pcard';
+  d.innerHTML = `<img src="${k}.svg" alt=""><div><b>${name.split(' · ')[1]}</b><span>候选 ${k.toUpperCase()}</span></div>`;
+  cards.appendChild(d);
+});
+</script>
+</body>
+</html>

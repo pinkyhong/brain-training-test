@@ -1,4 +1,4 @@
-// 手机 + 平板竖屏适配性全扫描：多视口 × 16 款玩法 + hub/关于/成就。
+// 手机 + 平板竖屏适配性全扫描：多视口 × 17 款玩法 + hub/关于/成就。
 // 检查：文档横向溢出、主体居中、主体/关键元素被视口裁切、HUD 越界、文字溢出、元素重叠。
 const puppeteer = require('puppeteer-core');
 const { CHROME, BASE } = require('./env');
@@ -19,10 +19,11 @@ const VIEWPORTS = [
   [1024, 1366, '平板-iPad Pro12'],
 ];
 
-// NG 9 款：key -> 难度（用最简单，保证渲染完整且不超时）
+// NG 10 款：key -> 难度（用最简单，保证渲染完整且不超时）
 const NG = [
   ['math', 'easy'], ['maze', 7], ['pattern', 'easy'], ['stroop', 'easy'],
   ['cube', 'easy'], ['reverse', 'easy'], ['memo', 'easy'], ['view', 'easy'], ['balance', 'easy'],
+  ['poly', 'easy'],
 ];
 
 // 老游戏 7 款：直接调用其 start 函数

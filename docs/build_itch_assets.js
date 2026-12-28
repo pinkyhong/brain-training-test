@@ -19,10 +19,10 @@ fs.mkdirSync(RAW, { recursive: true });
 
 const SHOTS = [
   {
-    key: 'hub', kicker: '16 GAMES · ONE PAGE',
+    key: 'hub', kicker: '17 GAMES · ONE PAGE',
     title: 'Pick a game. Start in two taps.',
-    desc: 'Memory, math, logic and spatial puzzles — sixteen exercises that open instantly in a browser tab. Quick rounds, or a full Iron Run when you have time.',
-    chips: ['16 games', 'No signup'],
+    desc: 'Memory, math, logic and spatial puzzles — seventeen exercises that open instantly in a browser tab. Quick rounds, or a full Iron Run when you have time.',
+    chips: ['17 games', 'No signup'],
   },
   {
     key: 'cube', kicker: 'SPATIAL REASONING',

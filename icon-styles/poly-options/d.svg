@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="gA0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F5EEFC"/></linearGradient>
+<filter id="fA0" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4D2E72" flood-opacity=".20"/></filter>
+</defs>
+<rect x="2" y="2" width="96" height="96" rx="28" fill="url(#gA0)"/>
+<rect x="2" y="2" width="96" height="96" rx="28" fill="none" stroke="#E1CEF7" stroke-width="2.5"/>
+<circle cx="24" cy="22" r="15" fill="#FFC93C" opacity=".15"/>
+<g filter="url(#fA0)">
+<polygon points="26.0,72.0 54.0,72.0 40.0,48.0" fill="#FF6B9D" stroke="#FFFFFF" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"/><polygon points="46.0,72.0 74.0,72.0 60.0,48.0" fill="#4ECDC4" stroke="#FFFFFF" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"/><polygon points="38.0,46.0 64.0,46.0 51.0,22.0" fill="#FF9F1C" stroke="#FFFFFF" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"/><polygon points="44.0,60.0 58.0,60.0 51.0,70.0" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="3.6" paint-order="stroke" stroke-linejoin="round"/></g>
+</svg>
